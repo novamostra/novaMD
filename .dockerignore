@@ -1,0 +1,13 @@
+.git
+.gitignore
+node_modules
+Dockerfile*
+docker-compose*
+*.log
+.DS_Store
+.user_uploaded
+scratch
+*.pdf
+*.png
+*.mjs
+*.map

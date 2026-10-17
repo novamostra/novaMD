@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
+  <title>novaMD — Split-Screen Editor &amp; PDF Exporter</title>
+
+  <!-- SEO & Social Metadata -->
+  <meta name="description" content="novaMD is a split-screen Markdown editor and PDF exporter with real-time preview and syntax highlighting.">
+  <meta name="keywords" content="markdown editor, split screen markdown, export pdf, syntax highlighting, gfm">
+  <meta name="author" content="novaMD">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:title" content="novaMD — Split-Screen Editor &amp; PDF Exporter">
+  <meta property="og:description" content="Markdown editor with live preview and direct PDF export.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="novaMD — Split-Screen Editor &amp; PDF Exporter">
+  <meta name="twitter:description" content="Markdown editor with live preview and direct PDF export.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Local Offline Highlight.js Themes -->
+  <link rel="stylesheet" id="hljs-light" href="vendor/highlight-github.min.css">
+  <link rel="stylesheet" id="hljs-dark" href="vendor/highlight-github-dark.min.css" disabled>
+
+  <!-- Local Core Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/markdown.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Main Application Header -->
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <a href="#" class="brand" title="novaMD">
+          <!-- Markdown M Icon -->
+          <svg class="brand-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h12zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H2z"/>
+            <path d="M2.5 10.5V5.5h1.25l1.5 2.25 1.5-2.25H8v5H6.75V7.5L5.25 9.75h-.5L3.25 7.5v3H2.5zm8.5-5h1.25v2.75h1.5L12.25 10.5 10.75 8.25h1.5V5.5z"/>
+          </svg>
+          <span>novaMD</span>
+        </a>
+
+        <!-- Document Title & Dirty State Indicator -->
+        <div class="doc-name-container">
+          <input type="text" id="document-title" class="doc-name-input" value="Untitled.md" spellcheck="false" title="Click to rename document" aria-label="Document Title">
+          <span id="dirty-indicator" class="dirty-indicator" title="Unsaved changes"></span>
+        </div>
+      </div>
+
+      <!-- Header Center: File Actions & PDF Export -->
+      <div class="header-center">
+        <!-- File Operations -->
+        <div class="btn-group" role="group" aria-label="File operations">
+          <button type="button" id="btn-new" class="btn" data-tooltip="New Document (Alt+N)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688ZM8 7.5a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 8 7.5Z"/></svg>
+            <span>New</span>
+          </button>
+          <button type="button" id="btn-open" class="btn" data-tooltip="Open File (Ctrl+O)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.513 1.513A1.75 1.75 0 0 1 1.75 1h3.5c.464 0 .909.184 1.237.513l1.414 1.414a.25.25 0 0 0 .177.073h6.172c.966 0 1.75.784 1.75 1.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.25.25 0 0 0-.25-.25H8.078a1.75 1.75 0 0 1-1.237-.513L5.427 2.073a.25.25 0 0 0-.177-.073H1.75a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h2a.75.75 0 0 1 0 1.5h-2A1.75 1.75 0 0 1 0 12.75V2.75c0-.464.184-.909.513-1.237Z"/><path d="M6 8.75a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-.75.75h-7.5a.75.75 0 0 1-.75-.75Zm1.5.75v4h6v-4Z"/></svg>
+            <span>Open</span>
+          </button>
+          <button type="button" id="btn-save" class="btn" data-tooltip="Save to Disk (Ctrl+S)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2h7.689c.464 0 .91.184 1.238.513l2.81 2.81c.329.328.513.774.513 1.238v5.689A1.75 1.75 0 0 1 13.25 14ZM2.5 3.75v8.5c0 .138.112.25.25.25h1.25V9.75A1.75 1.75 0 0 1 5.75 8h4.5A1.75 1.75 0 0 1 12 9.75v2.75h1.25a.25.25 0 0 0 .25-.25V6.561a.25.25 0 0 0-.073-.177l-2.81-2.81a.25.25 0 0 0-.177-.074H2.75a.25.25 0 0 0-.25.25Zm8 8.75V9.75a.25.25 0 0 0-.25-.25h-4.5a.25.25 0 0 0-.25.25v2.75ZM4 3.5v2.25c0 .138.112.25.25.25h5.5a.25.25 0 0 0 .25-.25V3.5Z"/></svg>
+            <span>Save</span>
+          </button>
+          <button type="button" id="btn-save-as" class="btn" data-tooltip="Save As... (Ctrl+Shift+S)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 0 1 1.06-1.06L9.25 7.69l3.47-3.47a.75.75 0 0 1 1.06 0ZM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7a.75.75 0 0 0 0-1.5H2a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v3a.75.75 0 0 0 1.5 0V4a2 2 0 0 0-2-2H2Z"/></svg>
+            <span>Save As</span>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" aria-hidden="true"></span>
+
+        <!-- PDF Export Actions -->
+        <div class="btn-group" role="group" aria-label="Export options">
+          <button type="button" id="btn-export-pdf" class="btn btn-primary" data-tooltip="Export directly to PDF file">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5h-2.5A1.75 1.75 0 0 1 9.25 3.75V1.5H2.75Zm8 0v2.25c0 .138.112.25.25.25h2.25L10.75 1.5ZM1.25 1.75A1.75 1.75 0 0 1 3 0h8a1.75 1.75 0 0 1 1.237.513l3.25 3.25A1.75 1.75 0 0 1 16 5v9.25A1.75 1.75 0 0 1 14.25 16H3A1.75 1.75 0 0 1 1.25 14.25V1.75Zm7.22 8.78a.75.75 0 0 0 1.06-1.06l-2-2a.75.75 0 0 0-1.06 0l-2 2a.75.75 0 0 0 1.06 1.06l.72-.72v3.44a.75.75 0 0 0 1.5 0V9.81l.72.72Z"/></svg>
+            <span>Export PDF</span>
+          </button>
+          <button type="button" id="btn-print-pdf" class="btn" data-tooltip="Print or Browser-native PDF (Ctrl+P)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V5h1.25A1.75 1.75 0 0 1 16 6.75v5.5A1.75 1.75 0 0 1 14.25 14H13v-2.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V14H1.75A1.75 1.75 0 0 1 0 12.25v-5.5A1.75 1.75 0 0 1 1.75 5H3V3.5ZM4.5 3.5a.25.25 0 0 0-.25.25V5h7.5V3.75a.25.25 0 0 0-.25-.25h-7ZM4 11.5v3c0 .276.224.5.5.5h7a.5.5 0 0 0 .5-.5v-3H4Z"/></svg>
+            <span>Print</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Header Right: Views, Themes, Shortcuts -->
+      <div class="header-right">
+        <!-- View Switchers -->
+        <div class="btn-group" role="group" aria-label="Layout views">
+          <button type="button" id="btn-view-split" class="btn btn-icon active" data-tooltip="Split View" aria-label="Split View">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h5.5v-11Zm7 0v11h5.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
+          </button>
+          <button type="button" id="btn-view-editor" class="btn btn-icon" data-tooltip="Editor Only" aria-label="Editor Only">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25H10V2.5Zm9.75 0V13.5h2.75a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
+          </button>
+          <button type="button" id="btn-view-preview" class="btn btn-icon" data-tooltip="Preview Only" aria-label="Preview Only">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 1h2.75v11H1.75a.25.25 0 0 1-.25-.25V2.75a.25.25 0 0 1 .25-.25Zm4.25 0h8.25c.966 0 1.75.784 1.75 1.75v10.5a1.75 1.75 0 0 1-1.75 1.75H6V1ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Z"/></svg>
+          </button>
+        </div>
+
+        <!-- Sync Scroll Button -->
+        <button type="button" id="btn-sync-scroll" class="btn btn-icon active" data-tooltip="Toggle Synchronized Scrolling" aria-label="Sync Scrolling">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.22 14.78a.75.75 0 0 0 1.06-1.06L4.56 12h8.69a.75.75 0 0 0 0-1.5H4.56l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3a.75.75 0 0 0 0 1.06l3 3Zm5.56-6.5a.75.75 0 0 0-1.06-1.06l-1.72 1.72V0a.75.75 0 0 0-1.5 0v8.94L4.78 7.22a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l3-3Z"/></svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button type="button" id="btn-theme" class="btn btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0Zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm8-5a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm10.657-4.657a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM4.464 11.536a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM13.657 12.596a.75.75 0 0 1-1.06 0l-1.061-1.06a.75.75 0 1 1 1.06-1.061l1.061 1.06a.75.75 0 0 1 0 1.061ZM4.464 4.464a.75.75 0 0 1-1.06 0L2.343 3.404a.75.75 0 1 1 1.06-1.06l1.061 1.06a.75.75 0 0 1 0 1.06Z"/></svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="theme-icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.75.75 0 0 1 .785-.175 7 7 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.668 7.668 5.498 5.498 0 0 0 7.668-7.668Z"/></svg>
+        </button>
+
+        <!-- Help / Shortcuts -->
+        <button type="button" id="btn-help" class="btn btn-icon" data-tooltip="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4.75C0 3.784.784 3 1.75 3h12.5c.966 0 1.75.784 1.75 1.75v6.5A1.75 1.75 0 0 1 14.25 13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v6.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V4.75a.25.25 0 0 0-.25-.25ZM3 6a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM3 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 1a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 10Zm8-1a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Formatting Sub-Toolbar -->
+    <nav class="sub-toolbar" aria-label="Formatting actions">
+      <div class="sub-toolbar-left">
+        <div class="btn-group" role="group" aria-label="Text styles">
+          <button type="button" id="fmt-bold" class="btn btn-icon" data-tooltip="Bold (Ctrl+B)" aria-label="Bold">
+            <svg viewBox="0 0 16 16"><path d="M4 2h4.5a3.5 3.5 0 0 1 2.852 5.529A3.5 3.5 0 0 1 8.5 14H4V2Zm2 4.5h2.5a1.5 1.5 0 0 0 0-3H6v3Zm0 2v3.5h2.5a1.75 1.75 0 0 0 0-3.5H6Z"/></svg>
+          </button>
+          <button type="button" id="fmt-italic" class="btn btn-icon" data-tooltip="Italic (Ctrl+I)" aria-label="Italic">
+            <svg viewBox="0 0 16 16"><path d="M6 2.75A.75.75 0 0 1 6.75 2h6.5a.75.75 0 0 1 0 1.5h-2.505l-3.83 9h2.335a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.505l3.83-9H6.75A.75.75 0 0 1 6 2.75Z"/></svg>
+          </button>
+          <button type="button" id="fmt-strike" class="btn btn-icon" data-tooltip="Strikethrough" aria-label="Strikethrough">
+            <svg viewBox="0 0 16 16"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" aria-hidden="true"></span>
+
+        <!-- Headings Group -->
+        <div class="btn-group" role="group" aria-label="Headings">
+          <button type="button" id="fmt-h1" class="btn" data-tooltip="Heading 1" aria-label="Heading 1">H1</button>
+          <button type="button" id="fmt-h2" class="btn" data-tooltip="Heading 2" aria-label="Heading 2">H2</button>
+          <button type="button" id="fmt-h3" class="btn" data-tooltip="Heading 3" aria-label="Heading 3">H3</button>
+        </div>
+
+        <span class="toolbar-separator" aria-hidden="true"></span>
+
+        <!-- Code & Quote -->
+        <div class="btn-group" role="group" aria-label="Code and block">
+          <button type="button" id="fmt-code" class="btn btn-icon" data-tooltip="Inline Code" aria-label="Inline Code">
+            <svg viewBox="0 0 16 16"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25Z"/></svg>
+          </button>
+          <button type="button" id="fmt-codeblock" class="btn btn-icon" data-tooltip="Code Block" aria-label="Code Block">
+            <svg viewBox="0 0 16 16"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Zm1.75-.25a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Zm3.72 3.72a.75.75 0 0 1 0 1.06L4.06 8.5l1.41 1.22a.75.75 0 1 1-.98 1.14l-2-1.75a.75.75 0 0 1 0-1.14l2-1.75a.75.75 0 0 1 1.06 0Zm5.06 0a.75.75 0 0 1 1.06 0l2 1.75a.75.75 0 0 1 0 1.14l-2 1.75a.75.75 0 1 1-.98-1.14L11.94 8.5l-1.41-1.22a.75.75 0 0 1 0-1.06Z"/></svg>
+          </button>
+          <button type="button" id="fmt-quote" class="btn btn-icon" data-tooltip="Blockquote" aria-label="Blockquote">
+            <svg viewBox="0 0 16 16"><path d="M1.75 3h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Zm0 4.25h7.5a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5Zm0 4.25h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"/></svg>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" aria-hidden="true"></span>
+
+        <!-- Lists Group -->
+        <div class="btn-group" role="group" aria-label="Lists">
+          <button type="button" id="fmt-ul" class="btn btn-icon" data-tooltip="Bullet List" aria-label="Bullet List">
+            <svg viewBox="0 0 16 16"><path d="M2 4a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm0 4a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm0 4a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3-7.25h10.5a.75.75 0 0 1 0 1.5H5a.75.75 0 0 1 0-1.5Zm0 4h10.5a.75.75 0 0 1 0 1.5H5a.75.75 0 0 1 0-1.5Zm0 4h10.5a.75.75 0 0 1 0 1.5H5a.75.75 0 0 1 0-1.5Z"/></svg>
+          </button>
+          <button type="button" id="fmt-ol" class="btn btn-icon" data-tooltip="Numbered List" aria-label="Numbered List">
+            <svg viewBox="0 0 16 16"><path d="M3.2 1.75H2.4l-.8.6a.5.5 0 0 0 .6.8l.3-.25V6.5h-.7a.5.5 0 0 0 0 1h2.4a.5.5 0 0 0 0-1h-.7V2.5a.5.5 0 0 0-.3-.75ZM1.5 10a1.8 1.8 0 0 1 3.2 1.1c0 .5-.3.9-.8 1.4L2.6 14H4.5a.5.5 0 0 1 0 1H1.2a.5.5 0 0 1-.4-.8l2-2.2c.3-.3.5-.6.5-.9a.75.75 0 0 0-.75-.75.75.75 0 0 0-.75.75.5.5 0 1 1-1-.15A1.8 1.8 0 0 1 1.5 10ZM6.75 3.75h8a.75.75 0 0 1 0 1.5h-8a.75.75 0 0 1 0-1.5Zm0 7h8a.75.75 0 0 1 0 1.5h-8a.75.75 0 0 1 0-1.5Z"/></svg>
+          </button>
+          <button type="button" id="fmt-task" class="btn btn-icon" data-tooltip="Task List" aria-label="Task List">
+            <svg viewBox="0 0 16 16"><path d="M2.5 1.75v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V1.75a.25.25 0 0 0-.25-.25H2.75a.25.25 0 0 0-.25.25ZM1 1.75C1 .784 1.784 0 2.75 0h10.5C14.216 0 15 .784 15 1.75v12.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25ZM11.78 6.28a.75.75 0 0 0-1.06-1.06L6.5 9.44 5.28 8.22a.75.75 0 0 0-1.06 1.06l1.75 1.75a.75.75 0 0 0 1.06 0l4.75-4.75Z"/></svg>
+          </button>
+        </div>
+
+        <span class="toolbar-separator" aria-hidden="true"></span>
+
+        <!-- Media & Elements -->
+        <div class="btn-group" role="group" aria-label="Links and tables">
+          <button type="button" id="fmt-link" class="btn btn-icon" data-tooltip="Insert Link (Ctrl+K)" aria-label="Insert Link">
+            <svg viewBox="0 0 16 16"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 2 2 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a2 2 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 2 2 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"/></svg>
+          </button>
+          <button type="button" id="fmt-image" class="btn btn-icon" data-tooltip="Insert Image" aria-label="Insert Image">
+            <svg viewBox="0 0 16 16"><path d="M1.75 2.5A1.75 1.75 0 0 0 0 4.25v7.5C0 12.716.784 13.5 1.75 13.5h12.5A1.75 1.75 0 0 0 16 11.75v-7.5A1.75 1.75 0 0 0 14.25 2.5H1.75ZM1.5 4.25a.25.25 0 0 1 .25-.25h12.5a.25.25 0 0 1 .25.25v5.38l-2.47-2.47a1.75 1.75 0 0 0-2.47 0L7.5 9.22l-1.03-1.03a1.75 1.75 0 0 0-2.47 0L1.5 10.69V4.25Zm4 3.25a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>
+          </button>
+          <button type="button" id="fmt-table" class="btn btn-icon" data-tooltip="Insert Table" aria-label="Insert Table">
+            <svg viewBox="0 0 16 16"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25ZM1.5 6.5h13V1.75a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25ZM1.5 8v6.25c0 .138.112.25.25.25H7V8Zm7 6.5h5.75a.25.25 0 0 0 .25-.25V8H8.5Z"/></svg>
+          </button>
+          <button type="button" id="fmt-hr" class="btn btn-icon" data-tooltip="Horizontal Line" aria-label="Horizontal Line">
+            <svg viewBox="0 0 16 16"><path d="M1 7.75A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Social Media Links (Configure with your profiles) -->
+      <div class="sub-toolbar-right">
+        <div class="btn-group" role="group" aria-label="Social media links">
+          <a href="https://github.com/novamostra/novaMD" target="_blank" rel="noopener noreferrer" id="social-github" class="btn btn-icon" data-tooltip="GitHub" aria-label="GitHub Profile">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          </a>
+          <a href="https://x.com/novamostra" target="_blank" rel="noopener noreferrer" id="social-x" class="btn btn-icon" data-tooltip="X" aria-label="X Profile">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.147H2.865l8.875 11.631Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Workspace (Split Container) -->
+    <main id="split-container" class="split-container" role="main">
+      <!-- Left Pane: Editor with Line Numbers -->
+      <section id="editor-pane" class="editor-pane" aria-label="Markdown Editor">
+        <div class="editor-wrapper">
+          <div id="line-numbers" class="line-numbers" aria-hidden="true">
+            <div>1</div>
+          </div>
+          <textarea id="editor" class="editor-textarea" spellcheck="false" placeholder="Write or paste your Markdown here..." aria-label="Markdown content"></textarea>
+        </div>
+      </section>
+
+      <!-- Center Divider / Resizer -->
+      <div id="resizer" class="resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize, double-click to center"></div>
+
+      <!-- Right Pane: Live Rendered Preview -->
+      <section id="preview-pane" class="preview-pane" aria-label="Rendered Preview">
+        <div class="preview-wrapper">
+          <article id="preview" class="markdown-body" tabindex="0"></article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="app-status-bar" role="status">
+      <div class="status-left">
+        <span id="stat-cursor" class="status-item">Ln 1, Col 1</span>
+        <span id="stat-selection" class="status-item hidden">0 selected</span>
+        <span id="stat-words" class="status-item">0 words</span>
+        <span id="stat-chars" class="status-item">0 chars</span>
+        <span id="stat-reading" class="status-item">&lt; 1 min read</span>
+      </div>
+      <div class="status-right">
+        <span id="status-message" class="status-item">Ready</span>
+        <span class="status-badge">Markdown (GFM)</span>
+        <span class="status-badge">UTF-8</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Keyboard Shortcuts Dialog -->
+  <dialog id="shortcuts-dialog" aria-labelledby="dialog-title-shortcuts">
+    <div class="dialog-header">
+      <h3 id="dialog-title-shortcuts" class="dialog-title">Keyboard Shortcuts</h3>
+      <button type="button" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <table class="shortcuts-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Shortcut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Save File</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
+          <tr><td>Save File As...</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td></tr>
+          <tr><td>Open File</td><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td></tr>
+          <tr><td>New Document</td><td><kbd>Alt</kbd> + <kbd>N</kbd></td></tr>
+          <tr><td>Print / Native PDF</td><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td></tr>
+          <tr><td>Bold Selection</td><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td></tr>
+          <tr><td>Italic Selection</td><td><kbd>Ctrl</kbd> + <kbd>I</kbd></td></tr>
+          <tr><td>Insert Link</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td></tr>
+          <tr><td>Indent Line/Block</td><td><kbd>Tab</kbd></td></tr>
+          <tr><td>Unindent Line/Block</td><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td></tr>
+          <tr><td>Auto-close Brackets</td><td><kbd>(</kbd>, <kbd>[</kbd>, <kbd>{</kbd>, <kbd>"</kbd>, <kbd>'</kbd>, <kbd>`</kbd></td></tr>
+          <tr><td>Reset Split View</td><td>Double-click Divider</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-primary close-dialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Table Insert Dialog -->
+  <dialog id="table-dialog" aria-labelledby="dialog-title-table">
+    <div class="dialog-header">
+      <h3 id="dialog-title-table" class="dialog-title">Insert Table</h3>
+      <button type="button" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-group">
+        <label for="table-rows">Number of Rows:</label>
+        <input type="number" id="table-rows" class="form-control" value="3" min="1" max="50">
+      </div>
+      <div class="form-group">
+        <label for="table-cols">Number of Columns:</label>
+        <input type="number" id="table-cols" class="form-control" value="3" min="1" max="20">
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn close-dialog">Cancel</button>
+      <button type="button" id="btn-insert-table-confirm" class="btn btn-primary">Insert Table</button>
+    </div>
+  </dialog>
+
+  <!-- Custom Save As Dialog -->
+  <dialog id="save-as-dialog" class="confirm-modal" aria-labelledby="save-as-dialog-title">
+    <div class="confirm-content">
+      <div class="confirm-header">
+        <div class="confirm-icon-box info" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor">
+            <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 0 1 1.06-1.06L9.25 7.69l3.47-3.47a.75.75 0 0 1 1.06 0ZM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7a.75.75 0 0 0 0-1.5H2a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v3a.75.75 0 0 0 1.5 0V4a2 2 0 0 0-2-2H2Z"/>
+          </svg>
+        </div>
+        <div class="confirm-text">
+          <h3 id="save-as-dialog-title" class="confirm-title">Save As</h3>
+          <p class="confirm-message save-as-message">Enter a file name for your Markdown document:</p>
+          <div class="save-as-input-row">
+            <input type="text" id="save-as-input" class="form-control save-as-input" placeholder="Document.md" spellcheck="false" autocomplete="off">
+          </div>
+          <p class="confirm-detail save-as-detail">File will be saved with a <code>.md</code> extension.</p>
+        </div>
+        <button type="button" id="save-as-close-x" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" id="save-as-btn-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="save-as-btn-submit" class="btn btn-primary">Save Document</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Custom Confirmation Dialog -->
+  <dialog id="confirm-dialog" class="confirm-modal" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+    <div class="confirm-content">
+      <div class="confirm-header">
+        <div id="confirm-icon-container" class="confirm-icon-box warning" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor">
+            <path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/>
+          </svg>
+        </div>
+        <div class="confirm-text">
+          <h3 id="confirm-dialog-title" class="confirm-title">Unsaved Changes</h3>
+          <p id="confirm-dialog-message" class="confirm-message">You have unsaved changes in your document.</p>
+          <p id="confirm-dialog-detail" class="confirm-detail">Discarding changes cannot be undone. Would you like to proceed?</p>
+        </div>
+        <button type="button" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" id="confirm-btn-cancel" class="btn btn-secondary">Keep Editing</button>
+        <button type="button" id="confirm-btn-ok" class="btn btn-danger">Discard &amp; Proceed</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Drag and Drop Overlay Indicator -->
+  <div id="drag-overlay" class="drag-overlay">
+    <div class="drag-overlay-card">
+      <svg width="48" height="48" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2h7.689c.464 0 .91.184 1.238.513l2.81 2.81c.329.328.513.774.513 1.238v5.689A1.75 1.75 0 0 1 13.25 14ZM8 5.75a.75.75 0 0 0-1.5 0v3.44l-.72-.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l2-2a.75.75 0 1 0-1.06-1.06l-.72.72Z"/>
+      </svg>
+      <span>Drop Markdown file here to open</span>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Hidden Fallback File Input -->
+  <input type="file" id="file-input" class="hidden" accept=".md,.markdown,text/markdown,text/plain" aria-hidden="true">
+
+  <!-- Local Offline Vendor Libraries -->
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="vendor/html2pdf.bundle.min.js"></script>
+
+  <!-- Local Modules -->
+  <script src="js/sample.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/file-manager.js"></script>
+  <script src="js/pdf-exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
