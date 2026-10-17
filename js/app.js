@@ -83,6 +83,7 @@
     fmtImage: document.getElementById('fmt-image'),
     fmtTable: document.getElementById('fmt-table'),
     fmtHr: document.getElementById('fmt-hr'),
+    fmtPagebreak: document.getElementById('fmt-pagebreak'),
 
     // Status bar
     statCursor: document.getElementById('stat-cursor'),
@@ -636,6 +637,9 @@
         const ta = elements.editorTextarea;
         ed.executeReplacement(ta.selectionStart, ta.selectionEnd, '\n---\n\n');
       });
+      if (elements.fmtPagebreak) {
+        elements.fmtPagebreak.addEventListener('click', () => ed.insertPageBreak());
+      }
     }
 
     /**

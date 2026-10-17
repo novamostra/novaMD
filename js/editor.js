@@ -411,6 +411,17 @@
     }
 
     /**
+     * Insert manual page break marker for PDF export
+     */
+    insertPageBreak() {
+      const textarea = this.textarea;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const pageBreakMd = '\n\n<!-- pagebreak -->\n\n';
+      this.executeReplacement(start, end, pageBreakMd, start + pageBreakMd.length, start + pageBreakMd.length);
+    }
+
+    /**
      * Toggle the n-th task checkbox in the markdown source
      */
     toggleTaskCheckbox(targetIndex, newChecked) {

@@ -159,7 +159,9 @@
         return '<p class="preview-placeholder">No content to preview yet. Start typing in the editor on the left.</p>';
       }
       try {
-        const rawHtml = marked.parse(markdown);
+        // Pre-process manual page breaks: <!-- pagebreak -->, <!-- page-break -->, <!-- newpage -->
+        const processedMarkdown = markdown.replace(/<!--\s*(page[-_]?break|newpage)\s*-->/gi, '<div class="html2pdf__page-break page-break" aria-hidden="true"></div>');
+        const rawHtml = marked.parse(processedMarkdown);
 
         // Sanitize with DOMPurify to eliminate Client-Side XSS
         if (window.DOMPurify) {

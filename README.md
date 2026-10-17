@@ -34,12 +34,14 @@ A modern, responsive, split-screen Markdown editor built with **pure vanilla HTM
 - **Autosave to LocalStorage**: Your current draft is automatically saved to browser storage, preventing data loss on accidental reloads or closures.
 - **Dirty State Tracking**: An indicator dot shows when changes have not yet been saved to disk, with `beforeunload` confirmation warnings.
 
-### 📄 Dual PDF Export
+### 📄 Dual PDF Export & Page Break Controls
 1. **Direct PDF Download**:
    - Single-click PDF generation using the locally bundled `html2pdf.js` engine.
-   - Clean A4/Letter margins, high-DPI canvas rendering, and CSS pagebreak handling.
+   - **Automatic Cut Avoidance**: Prevents awkward horizontal cuts through list items, checkboxes, paragraphs, headings, tables, code blocks, and callout alerts.
+   - **Manual Page Breaks**: Insert `<!-- pagebreak -->` or click the **Page Break** button in the toolbar to cleanly split pages at any desired location. In the preview editor, page breaks are rendered as a subtle visual indicator.
+   - Clean A4 margins and high-DPI canvas rendering.
 2. **Native Print to PDF** (`Ctrl+P`):
-   - Opens the browser's native print dialog.
+   - Opens the browser's native print dialog for crisp vector rendering.
    - Powered by a dedicated `@media print` stylesheet that completely hides all UI buttons, editor panes, and toolbars, enforcing high-contrast black-on-white typography and preventing awkward page breaks inside code blocks and tables.
 
 ### 🎨 Themes & Design
@@ -65,6 +67,7 @@ A modern, responsive, split-screen Markdown editor built with **pure vanilla HTM
 | **Insert Link** | <kbd>Ctrl</kbd> + <kbd>K</kbd> |
 | **Indent / Unindent** | <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> |
 | **Toggle Fullscreen** | <kbd>F11</kbd> |
+| **Page Break (PDF)** | `<!-- pagebreak -->` (or toolbar button) |
 | **Reset Split View** | Double-click the center divider |
 
 ---

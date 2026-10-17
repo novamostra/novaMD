@@ -65,10 +65,14 @@
   .markdown-body h1,
   .markdown-body h2,
   .markdown-body h3,
-  .markdown-body h4 {
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
     color: #000000 !important;
     break-after: avoid !important;
     page-break-after: avoid !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .markdown-body h1 {
@@ -86,8 +90,13 @@
   .markdown-body .code-block-wrapper,
   .markdown-body blockquote,
   .markdown-body table,
+  .markdown-body table tr,
   .markdown-body img,
-  .markdown-body .markdown-alert {
+  .markdown-body figure,
+  .markdown-body hr,
+  .markdown-body .markdown-alert,
+  .markdown-body li,
+  .markdown-body p {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
@@ -164,9 +173,50 @@
     background-color: #f8fafc !important;
   }
 
-  /* Links with printable URLs (optional subtle display) */
-  .markdown-body a {
-    color: #1a56db !important;
-    text-decoration: underline !important;
+  /* Task lists in Print */
+  .markdown-body .contains-task-list,
+  .markdown-body li.task-list-item {
+    list-style: none !important;
+    list-style-type: none !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  .markdown-body li.task-list-item {
+    display: block !important;
+    position: relative !important;
+    padding-left: 24px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .markdown-body .task-list-item-checkbox {
+    position: absolute !important;
+    left: 0 !important;
+    top: 2px !important;
+    margin: 0 !important;
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Manual Page Breaks in Print */
+  .page-break,
+  .html2pdf__page-break {
+    display: block !important;
+    page-break-before: always !important;
+    break-before: page !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .page-break::after,
+  .html2pdf__page-break::after {
+    display: none !important;
   }
 }
+

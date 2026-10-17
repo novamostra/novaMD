@@ -78,6 +78,30 @@
           }
         });
 
+        // Harden task list items for html2canvas rendering to prevent flex wrapping & stray bullets
+        container.querySelectorAll('.task-list-item').forEach(li => {
+          li.style.listStyle = 'none';
+          li.style.listStyleType = 'none';
+          li.style.display = 'block';
+          li.style.position = 'relative';
+          li.style.paddingLeft = '24px';
+          li.style.breakInside = 'avoid';
+          li.style.pageBreakInside = 'avoid';
+          const checkbox = li.querySelector('.task-list-item-checkbox');
+          if (checkbox) {
+            checkbox.style.position = 'absolute';
+            checkbox.style.left = '0';
+            checkbox.style.top = '2px';
+            checkbox.style.margin = '0';
+          }
+        });
+
+        // Ensure all content block elements explicitly avoid breaks across pages
+        container.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, tr, blockquote, pre, .code-block-wrapper, .markdown-alert, table, img, figure, hr').forEach(el => {
+          el.style.breakInside = 'avoid';
+          el.style.pageBreakInside = 'avoid';
+        });
+
         // Configure html2pdf options for standard A4 page with proper margins
         const opt = {
           margin: [15, 15, 15, 15], // 15mm margins on all sides
@@ -99,7 +123,21 @@
           },
           pagebreak: {
             mode: ['css', 'legacy'],
-            avoid: ['pre', 'blockquote', 'table', '.code-block-wrapper', '.markdown-alert', 'img']
+            avoid: [
+              'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+              'p',
+              'li',
+              'tr',
+              'blockquote',
+              'pre',
+              'table',
+              '.code-block-wrapper',
+              '.markdown-alert',
+              'img',
+              'figure',
+              'hr',
+              '.task-list-item'
+            ]
           }
         };
 
