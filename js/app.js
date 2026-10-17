@@ -36,7 +36,10 @@
     btnViewPreview: document.getElementById('btn-view-preview'),
     btnSyncScroll: document.getElementById('btn-sync-scroll'),
 
-    // Theme & Help
+    // Theme, Fullscreen & Help
+    btnFullscreen: document.getElementById('btn-fullscreen'),
+    fullscreenIconEnter: document.getElementById('fullscreen-icon-enter'),
+    fullscreenIconExit: document.getElementById('fullscreen-icon-exit'),
     btnTheme: document.getElementById('btn-theme'),
     themeIconSun: document.getElementById('theme-icon-sun'),
     themeIconMoon: document.getElementById('theme-icon-moon'),
@@ -106,6 +109,7 @@
       this.initLayoutResizer();
       this.initViewToggles();
       this.initTheme();
+      this.initFullscreen();
       this.initFormattingToolbar();
       this.initShortcuts();
       this.initDialogs();
@@ -547,6 +551,67 @@
     }
 
     /**
+     * Initialize Fullscreen Mode Toggle
+     */
+    initFullscreen() {
+      const btn = elements.btnFullscreen;
+      const iconEnter = elements.fullscreenIconEnter;
+      const iconExit = elements.fullscreenIconExit;
+
+      if (!btn) return;
+
+      const updateFullscreenUI = () => {
+        const isFullscreen = Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+        );
+
+        if (isFullscreen) {
+          iconEnter.classList.add('hidden');
+          iconExit.classList.remove('hidden');
+          btn.setAttribute('data-tooltip', 'Exit Fullscreen (F11)');
+          btn.setAttribute('aria-label', 'Exit Fullscreen');
+          btn.classList.add('active');
+        } else {
+          iconEnter.classList.remove('hidden');
+          iconExit.classList.add('hidden');
+          btn.setAttribute('data-tooltip', 'Toggle Fullscreen (F11)');
+          btn.setAttribute('aria-label', 'Toggle Fullscreen');
+          btn.classList.remove('active');
+        }
+      };
+
+      const toggleFullscreen = async () => {
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) {
+              await document.documentElement.webkitRequestFullscreen();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            }
+          }
+        } catch (err) {
+          console.warn('Fullscreen request failed:', err);
+          this.showToast('Fullscreen mode not permitted by browser permissions', 'info');
+        }
+      };
+
+      btn.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('fullscreenchange', updateFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+      document.addEventListener('mozfullscreenchange', updateFullscreenUI);
+    }
+
+    /**
      * Formatting Sub-Toolbar Buttons
      */
     initFormattingToolbar() {
@@ -670,6 +735,15 @@
         if (ctrlOrCmd && e.key.toLowerCase() === 'k') {
           e.preventDefault();
           this.editor.insertLink();
+          return;
+        }
+
+        // Fullscreen: F11
+        if (e.key === 'F11') {
+          e.preventDefault();
+          if (elements.btnFullscreen) {
+            elements.btnFullscreen.click();
+          }
           return;
         }
       });

@@ -36,10 +36,10 @@
     <header class="app-header" role="banner">
       <div class="header-left">
         <a href="#" class="brand" title="novaMD">
-          <!-- Markdown M Icon -->
-          <svg class="brand-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h12zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H2z"/>
-            <path d="M2.5 10.5V5.5h1.25l1.5 2.25 1.5-2.25H8v5H6.75V7.5L5.25 9.75h-.5L3.25 7.5v3H2.5zm8.5-5h1.25v2.75h1.5L12.25 10.5 10.75 8.25h1.5V5.5z"/>
+          <!-- novaMD Logo -->
+          <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="#000000"/>
+            <text x="16" y="22" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">n</text>
           </svg>
           <span>novaMD</span>
         </a>
@@ -106,6 +106,12 @@
         <!-- Sync Scroll Button -->
         <button type="button" id="btn-sync-scroll" class="btn btn-icon active" data-tooltip="Toggle Synchronized Scrolling" aria-label="Sync Scrolling">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.22 14.78a.75.75 0 0 0 1.06-1.06L4.56 12h8.69a.75.75 0 0 0 0-1.5H4.56l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3a.75.75 0 0 0 0 1.06l3 3Zm5.56-6.5a.75.75 0 0 0-1.06-1.06l-1.72 1.72V0a.75.75 0 0 0-1.5 0v8.94L4.78 7.22a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l3-3Z"/></svg>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" id="btn-fullscreen" class="btn btn-icon" data-tooltip="Toggle Fullscreen (F11)" aria-label="Toggle Fullscreen">
+          <svg id="fullscreen-icon-enter" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4ZM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5ZM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5Zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Z"/></svg>
+          <svg id="fullscreen-icon-exit" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5ZM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5Zm10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4Z"/></svg>
         </button>
 
         <!-- Theme Toggle -->
@@ -275,6 +281,7 @@
           <tr><td>Indent Line/Block</td><td><kbd>Tab</kbd></td></tr>
           <tr><td>Unindent Line/Block</td><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td></tr>
           <tr><td>Auto-close Brackets</td><td><kbd>(</kbd>, <kbd>[</kbd>, <kbd>{</kbd>, <kbd>"</kbd>, <kbd>'</kbd>, <kbd>`</kbd></td></tr>
+          <tr><td>Toggle Fullscreen</td><td><kbd>F11</kbd></td></tr>
           <tr><td>Reset Split View</td><td>Double-click Divider</td></tr>
         </tbody>
       </table>

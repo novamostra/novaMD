@@ -64,6 +64,7 @@ A modern, responsive, split-screen Markdown editor built with **pure vanilla HTM
 | **Italic Selection** | <kbd>Ctrl</kbd> + <kbd>I</kbd> |
 | **Insert Link** | <kbd>Ctrl</kbd> + <kbd>K</kbd> |
 | **Indent / Unindent** | <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> |
+| **Toggle Fullscreen** | <kbd>F11</kbd> |
 | **Reset Split View** | Double-click the center divider |
 
 ---
