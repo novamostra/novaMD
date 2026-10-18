@@ -691,5 +691,41 @@
   display: none !important;
 }
 
+/* Responsive Markdown Content for Mobile Viewports */
+@media (max-width: 768px) {
+  .markdown-body {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .markdown-body h1 {
+    font-size: 1.6rem;
+  }
+  .markdown-body h2 {
+    font-size: 1.3rem;
+  }
+  .markdown-body h3 {
+    font-size: 1.15rem;
+  }
+  .markdown-body table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .markdown-body table th,
+  .markdown-body table td {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .markdown-body .code-block-wrapper pre {
+    padding: 0.85rem 1rem;
+    font-size: 0.8125rem;
+  }
+  .markdown-body .markdown-alert {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+
 
 

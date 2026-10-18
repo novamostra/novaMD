@@ -51,81 +51,84 @@
         </div>
       </div>
 
-      <!-- Header Center: File Actions & PDF Export -->
-      <div class="header-center">
-        <!-- File Operations -->
-        <div class="btn-group" role="group" aria-label="File operations">
-          <button type="button" id="btn-new" class="btn" data-tooltip="New Document (Alt+N)">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688ZM8 7.5a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 8 7.5Z"/></svg>
-            <span>New</span>
-          </button>
-          <button type="button" id="btn-open" class="btn" data-tooltip="Open File (Ctrl+O)">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.513 1.513A1.75 1.75 0 0 1 1.75 1h3.5c.464 0 .909.184 1.237.513l1.414 1.414a.25.25 0 0 0 .177.073h6.172c.966 0 1.75.784 1.75 1.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.25.25 0 0 0-.25-.25H8.078a1.75 1.75 0 0 1-1.237-.513L5.427 2.073a.25.25 0 0 0-.177-.073H1.75a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h2a.75.75 0 0 1 0 1.5h-2A1.75 1.75 0 0 1 0 12.75V2.75c0-.464.184-.909.513-1.237Z"/><path d="M6 8.75a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-.75.75h-7.5a.75.75 0 0 1-.75-.75Zm1.5.75v4h6v-4Z"/></svg>
-            <span>Open</span>
-          </button>
-          <button type="button" id="btn-save" class="btn" data-tooltip="Save to Disk (Ctrl+S)">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2h7.689c.464 0 .91.184 1.238.513l2.81 2.81c.329.328.513.774.513 1.238v5.689A1.75 1.75 0 0 1 13.25 14ZM2.5 3.75v8.5c0 .138.112.25.25.25h1.25V9.75A1.75 1.75 0 0 1 5.75 8h4.5A1.75 1.75 0 0 1 12 9.75v2.75h1.25a.25.25 0 0 0 .25-.25V6.561a.25.25 0 0 0-.073-.177l-2.81-2.81a.25.25 0 0 0-.177-.074H2.75a.25.25 0 0 0-.25.25Zm8 8.75V9.75a.25.25 0 0 0-.25-.25h-4.5a.25.25 0 0 0-.25.25v2.75ZM4 3.5v2.25c0 .138.112.25.25.25h5.5a.25.25 0 0 0 .25-.25V3.5Z"/></svg>
-            <span>Save</span>
-          </button>
-          <button type="button" id="btn-save-as" class="btn" data-tooltip="Save As... (Ctrl+Shift+S)">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 0 1 1.06-1.06L9.25 7.69l3.47-3.47a.75.75 0 0 1 1.06 0ZM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7a.75.75 0 0 0 0-1.5H2a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v3a.75.75 0 0 0 1.5 0V4a2 2 0 0 0-2-2H2Z"/></svg>
-            <span>Save As</span>
-          </button>
+      <!-- Actions Toolbar (Desktop: integrated in header; Mobile: dedicated action toolbar) -->
+      <div class="header-actions" id="header-actions" role="toolbar" aria-label="Document actions">
+        <!-- Header Center: File Actions & PDF Export -->
+        <div class="header-center">
+          <!-- File Operations -->
+          <div class="btn-group" role="group" aria-label="File operations">
+            <button type="button" id="btn-new" class="btn" data-tooltip="New Document (Alt+N)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688ZM8 7.5a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 8 7.5Z"/></svg>
+              <span>New</span>
+            </button>
+            <button type="button" id="btn-open" class="btn" data-tooltip="Open File (Ctrl+O)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.513 1.513A1.75 1.75 0 0 1 1.75 1h3.5c.464 0 .909.184 1.237.513l1.414 1.414a.25.25 0 0 0 .177.073h6.172c.966 0 1.75.784 1.75 1.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.25.25 0 0 0-.25-.25H8.078a1.75 1.75 0 0 1-1.237-.513L5.427 2.073a.25.25 0 0 0-.177-.073H1.75a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h2a.75.75 0 0 1 0 1.5h-2A1.75 1.75 0 0 1 0 12.75V2.75c0-.464.184-.909.513-1.237Z"/><path d="M6 8.75a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-.75.75h-7.5a.75.75 0 0 1-.75-.75Zm1.5.75v4h6v-4Z"/></svg>
+              <span>Open</span>
+            </button>
+            <button type="button" id="btn-save" class="btn" data-tooltip="Save to Disk (Ctrl+S)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2h7.689c.464 0 .91.184 1.238.513l2.81 2.81c.329.328.513.774.513 1.238v5.689A1.75 1.75 0 0 1 13.25 14ZM2.5 3.75v8.5c0 .138.112.25.25.25h1.25V9.75A1.75 1.75 0 0 1 5.75 8h4.5A1.75 1.75 0 0 1 12 9.75v2.75h1.25a.25.25 0 0 0 .25-.25V6.561a.25.25 0 0 0-.073-.177l-2.81-2.81a.25.25 0 0 0-.177-.074H2.75a.25.25 0 0 0-.25.25Zm8 8.75V9.75a.25.25 0 0 0-.25-.25h-4.5a.25.25 0 0 0-.25.25v2.75ZM4 3.5v2.25c0 .138.112.25.25.25h5.5a.25.25 0 0 0 .25-.25V3.5Z"/></svg>
+              <span>Save</span>
+            </button>
+            <button type="button" id="btn-save-as" class="btn" data-tooltip="Save As... (Ctrl+Shift+S)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 0 1-1.06 0l-2-2a.75.75 0 0 1 1.06-1.06L9.25 7.69l3.47-3.47a.75.75 0 0 1 1.06 0ZM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7a.75.75 0 0 0 0-1.5H2a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 .5.5v3a.75.75 0 0 0 1.5 0V4a2 2 0 0 0-2-2H2Z"/></svg>
+              <span>Save As</span>
+            </button>
+          </div>
+
+          <span class="toolbar-separator" aria-hidden="true"></span>
+
+          <!-- PDF Export Actions -->
+          <div class="btn-group" role="group" aria-label="Export options">
+            <button type="button" id="btn-export-pdf" class="btn btn-primary" data-tooltip="Export directly to PDF file">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5h-2.5A1.75 1.75 0 0 1 9.25 3.75V1.5H2.75Zm8 0v2.25c0 .138.112.25.25.25h2.25L10.75 1.5ZM1.25 1.75A1.75 1.75 0 0 1 3 0h8a1.75 1.75 0 0 1 1.237.513l3.25 3.25A1.75 1.75 0 0 1 16 5v9.25A1.75 1.75 0 0 1 14.25 16H3A1.75 1.75 0 0 1 1.25 14.25V1.75Zm7.22 8.78a.75.75 0 0 0 1.06-1.06l-2-2a.75.75 0 0 0-1.06 0l-2 2a.75.75 0 0 0 1.06 1.06l.72-.72v3.44a.75.75 0 0 0 1.5 0V9.81l.72.72Z"/></svg>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" id="btn-print-pdf" class="btn" data-tooltip="Print or Browser-native PDF (Ctrl+P)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V5h1.25A1.75 1.75 0 0 1 16 6.75v5.5A1.75 1.75 0 0 1 14.25 14H13v-2.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V14H1.75A1.75 1.75 0 0 1 0 12.25v-5.5A1.75 1.75 0 0 1 1.75 5H3V3.5ZM4.5 3.5a.25.25 0 0 0-.25.25V5h7.5V3.75a.25.25 0 0 0-.25-.25h-7ZM4 11.5v3c0 .276.224.5.5.5h7a.5.5 0 0 0 .5-.5v-3H4Z"/></svg>
+              <span>Print</span>
+            </button>
+          </div>
         </div>
 
-        <span class="toolbar-separator" aria-hidden="true"></span>
+        <!-- Header Right: Views, Themes, Shortcuts -->
+        <div class="header-right">
+          <!-- View Switchers -->
+          <div class="btn-group" role="group" aria-label="Layout views">
+            <button type="button" id="btn-view-split" class="btn btn-icon active" data-tooltip="Split View" aria-label="Split View">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h5.5v-11Zm7 0v11h5.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
+            </button>
+            <button type="button" id="btn-view-editor" class="btn btn-icon" data-tooltip="Editor Only" aria-label="Editor Only">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25H10V2.5Zm9.75 0V13.5h2.75a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
+            </button>
+            <button type="button" id="btn-view-preview" class="btn btn-icon" data-tooltip="Preview Only" aria-label="Preview Only">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 1h2.75v11H1.75a.25.25 0 0 1-.25-.25V2.75a.25.25 0 0 1 .25-.25Zm4.25 0h8.25c.966 0 1.75.784 1.75 1.75v10.5a1.75 1.75 0 0 1-1.75 1.75H6V1ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Z"/></svg>
+            </button>
+          </div>
 
-        <!-- PDF Export Actions -->
-        <div class="btn-group" role="group" aria-label="Export options">
-          <button type="button" id="btn-export-pdf" class="btn btn-primary" data-tooltip="Export directly to PDF file">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5h-2.5A1.75 1.75 0 0 1 9.25 3.75V1.5H2.75Zm8 0v2.25c0 .138.112.25.25.25h2.25L10.75 1.5ZM1.25 1.75A1.75 1.75 0 0 1 3 0h8a1.75 1.75 0 0 1 1.237.513l3.25 3.25A1.75 1.75 0 0 1 16 5v9.25A1.75 1.75 0 0 1 14.25 16H3A1.75 1.75 0 0 1 1.25 14.25V1.75Zm7.22 8.78a.75.75 0 0 0 1.06-1.06l-2-2a.75.75 0 0 0-1.06 0l-2 2a.75.75 0 0 0 1.06 1.06l.72-.72v3.44a.75.75 0 0 0 1.5 0V9.81l.72.72Z"/></svg>
-            <span>Export PDF</span>
+          <!-- Sync Scroll Button -->
+          <button type="button" id="btn-sync-scroll" class="btn btn-icon active" data-tooltip="Toggle Synchronized Scrolling" aria-label="Sync Scrolling">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.22 14.78a.75.75 0 0 0 1.06-1.06L4.56 12h8.69a.75.75 0 0 0 0-1.5H4.56l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3a.75.75 0 0 0 0 1.06l3 3Zm5.56-6.5a.75.75 0 0 0-1.06-1.06l-1.72 1.72V0a.75.75 0 0 0-1.5 0v8.94L4.78 7.22a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l3-3Z"/></svg>
           </button>
-          <button type="button" id="btn-print-pdf" class="btn" data-tooltip="Print or Browser-native PDF (Ctrl+P)">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V5h1.25A1.75 1.75 0 0 1 16 6.75v5.5A1.75 1.75 0 0 1 14.25 14H13v-2.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V14H1.75A1.75 1.75 0 0 1 0 12.25v-5.5A1.75 1.75 0 0 1 1.75 5H3V3.5ZM4.5 3.5a.25.25 0 0 0-.25.25V5h7.5V3.75a.25.25 0 0 0-.25-.25h-7ZM4 11.5v3c0 .276.224.5.5.5h7a.5.5 0 0 0 .5-.5v-3H4Z"/></svg>
-            <span>Print</span>
+
+          <!-- Fullscreen Toggle -->
+          <button type="button" id="btn-fullscreen" class="btn btn-icon" data-tooltip="Toggle Fullscreen (F11)" aria-label="Toggle Fullscreen">
+            <svg id="fullscreen-icon-enter" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4ZM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5ZM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5Zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Z"/></svg>
+            <svg id="fullscreen-icon-exit" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5ZM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5Zm10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4Z"/></svg>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button type="button" id="btn-theme" class="btn btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="theme-icon-sun" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0Zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm8-5a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm10.657-4.657a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM4.464 11.536a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM13.657 12.596a.75.75 0 0 1-1.06 0l-1.061-1.06a.75.75 0 1 1 1.06-1.061l1.061 1.06a.75.75 0 0 1 0 1.061ZM4.464 4.464a.75.75 0 0 1-1.06 0L2.343 3.404a.75.75 0 1 1 1.06-1.06l1.061 1.06a.75.75 0 0 1 0 1.06Z"/></svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="theme-icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.75.75 0 0 1 .785-.175 7 7 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.668 7.668 5.498 5.498 0 0 0 7.668-7.668Z"/></svg>
+          </button>
+
+          <!-- Help / Shortcuts -->
+          <button type="button" id="btn-help" class="btn btn-icon" data-tooltip="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4.75C0 3.784.784 3 1.75 3h12.5c.966 0 1.75.784 1.75 1.75v6.5A1.75 1.75 0 0 1 14.25 13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v6.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V4.75a.25.25 0 0 0-.25-.25ZM3 6a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM3 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 1a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 10Zm8-1a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
           </button>
         </div>
-      </div>
-
-      <!-- Header Right: Views, Themes, Shortcuts -->
-      <div class="header-right">
-        <!-- View Switchers -->
-        <div class="btn-group" role="group" aria-label="Layout views">
-          <button type="button" id="btn-view-split" class="btn btn-icon active" data-tooltip="Split View" aria-label="Split View">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h5.5v-11Zm7 0v11h5.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
-          </button>
-          <button type="button" id="btn-view-editor" class="btn btn-icon" data-tooltip="Editor Only" aria-label="Editor Only">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25ZM1.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25H10V2.5Zm9.75 0V13.5h2.75a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Z"/></svg>
-          </button>
-          <button type="button" id="btn-view-preview" class="btn btn-icon" data-tooltip="Preview Only" aria-label="Preview Only">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 1h2.75v11H1.75a.25.25 0 0 1-.25-.25V2.75a.25.25 0 0 1 .25-.25Zm4.25 0h8.25c.966 0 1.75.784 1.75 1.75v10.5a1.75 1.75 0 0 1-1.75 1.75H6V1ZM0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Z"/></svg>
-          </button>
-        </div>
-
-        <!-- Sync Scroll Button -->
-        <button type="button" id="btn-sync-scroll" class="btn btn-icon active" data-tooltip="Toggle Synchronized Scrolling" aria-label="Sync Scrolling">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.22 14.78a.75.75 0 0 0 1.06-1.06L4.56 12h8.69a.75.75 0 0 0 0-1.5H4.56l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3a.75.75 0 0 0 0 1.06l3 3Zm5.56-6.5a.75.75 0 0 0-1.06-1.06l-1.72 1.72V0a.75.75 0 0 0-1.5 0v8.94L4.78 7.22a.75.75 0 0 0-1.06 1.06l3 3a.75.75 0 0 0 1.06 0l3-3Z"/></svg>
-        </button>
-
-        <!-- Fullscreen Toggle -->
-        <button type="button" id="btn-fullscreen" class="btn btn-icon" data-tooltip="Toggle Fullscreen (F11)" aria-label="Toggle Fullscreen">
-          <svg id="fullscreen-icon-enter" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4ZM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5ZM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5Zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Z"/></svg>
-          <svg id="fullscreen-icon-exit" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5Zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5ZM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5Zm10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4Z"/></svg>
-        </button>
-
-        <!-- Theme Toggle -->
-        <button type="button" id="btn-theme" class="btn btn-icon" data-tooltip="Switch Theme" aria-label="Toggle Theme">
-          <!-- Sun Icon (shown in dark mode) -->
-          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0Zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm8-5a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm10.657-4.657a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM4.464 11.536a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM13.657 12.596a.75.75 0 0 1-1.06 0l-1.061-1.06a.75.75 0 1 1 1.06-1.061l1.061 1.06a.75.75 0 0 1 0 1.061ZM4.464 4.464a.75.75 0 0 1-1.06 0L2.343 3.404a.75.75 0 1 1 1.06-1.06l1.061 1.06a.75.75 0 0 1 0 1.06Z"/></svg>
-          <!-- Moon Icon (shown in light mode) -->
-          <svg id="theme-icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.75.75 0 0 1 .785-.175 7 7 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.668 7.668 5.498 5.498 0 0 0 7.668-7.668Z"/></svg>
-        </button>
-
-        <!-- Help / Shortcuts -->
-        <button type="button" id="btn-help" class="btn btn-icon" data-tooltip="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 4.75C0 3.784.784 3 1.75 3h12.5c.966 0 1.75.784 1.75 1.75v6.5A1.75 1.75 0 0 1 14.25 13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v6.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V4.75a.25.25 0 0 0-.25-.25ZM3 6a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM3 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 1a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5A.75.75 0 0 1 5 10Zm8-1a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm2 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>
-        </button>
       </div>
     </header>
 

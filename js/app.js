@@ -386,16 +386,25 @@
       const onMouseDown = (e) => {
         isDragging = true;
         resizer.classList.add('is-dragging');
-        document.body.style.cursor = 'col-resize';
+        document.body.style.cursor = window.innerWidth <= 768 ? 'row-resize' : 'col-resize';
         document.body.style.userSelect = 'none';
       };
 
       const onMouseMove = (e) => {
         if (!isDragging) return;
         const containerRect = container.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const offsetLeft = clientX - containerRect.left;
-        let percentage = (offsetLeft / containerRect.width) * 100;
+        const isVertical = window.innerWidth <= 768;
+
+        let percentage;
+        if (isVertical) {
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const offsetTop = clientY - containerRect.top;
+          percentage = (offsetTop / containerRect.height) * 100;
+        } else {
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const offsetLeft = clientX - containerRect.left;
+          percentage = (offsetLeft / containerRect.width) * 100;
+        }
 
         // Clamping between 15% and 85%
         percentage = Math.max(15, Math.min(85, percentage));
@@ -429,10 +438,10 @@
       // Keyboard Accessibility on Resizer
       resizer.addEventListener('keydown', (e) => {
         const currentFlex = parseFloat(editorPane.style.flexBasis || '50');
-        if (e.key === 'ArrowLeft') {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
           editorPane.style.flex = `0 0 ${Math.max(15, currentFlex - 2)}%`;
-        } else if (e.key === 'ArrowRight') {
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
           editorPane.style.flex = `0 0 ${Math.min(85, currentFlex + 2)}%`;
         } else if (e.key === 'Enter' || e.key === ' ') {
@@ -466,6 +475,11 @@
       elements.btnViewSplit.addEventListener('click', () => setViewMode('split'));
       elements.btnViewEditor.addEventListener('click', () => setViewMode('editor'));
       elements.btnViewPreview.addEventListener('click', () => setViewMode('preview'));
+
+      // On mobile screens (<= 768px), default to full-width editor for optimal writing experience
+      if (window.innerWidth <= 768) {
+        setViewMode('editor');
+      }
     }
 
     /**
@@ -483,6 +497,7 @@
 
       editorArea.addEventListener('scroll', () => {
         if (!this.isSyncScrollActive || this.isScrollingPreview) return;
+        if (elements.splitContainer.classList.contains('view-editor-only') || elements.splitContainer.classList.contains('view-preview-only')) return;
         this.isScrollingEditor = true;
 
         const editorMax = editorArea.scrollHeight - editorArea.clientHeight;
@@ -500,6 +515,7 @@
 
       previewArea.addEventListener('scroll', () => {
         if (!this.isSyncScrollActive || this.isScrollingEditor) return;
+        if (elements.splitContainer.classList.contains('view-editor-only') || elements.splitContainer.classList.contains('view-preview-only')) return;
         this.isScrollingPreview = true;
 
         const previewMax = previewArea.scrollHeight - previewArea.clientHeight;
