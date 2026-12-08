@@ -89,8 +89,9 @@
   .markdown-body pre,
   .markdown-body .code-block-wrapper,
   .markdown-body blockquote,
-  .markdown-body table,
   .markdown-body table tr,
+  .markdown-body table td,
+  .markdown-body table th,
   .markdown-body img,
   .markdown-body figure,
   .markdown-body hr,
@@ -99,6 +100,21 @@
   .markdown-body p {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .markdown-body p,
+  .markdown-body li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .markdown-body table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .markdown-body thead {
+    display: table-header-group !important;
   }
 
   .markdown-body p,

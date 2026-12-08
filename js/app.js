@@ -6,6 +6,9 @@
 (function() {
   'use strict';
 
+  const APP_VERSION = '0.2';
+  window.APP_VERSION = APP_VERSION;
+
   // DOM Elements
   const elements = {
     // Containers
@@ -92,6 +95,7 @@
     statChars: document.getElementById('stat-chars'),
     statReading: document.getElementById('stat-reading'),
     statusMessage: document.getElementById('status-message'),
+    appVersion: document.getElementById('app-version'),
     toastContainer: document.getElementById('toast-container'),
 
     // Highlight styles
@@ -100,11 +104,17 @@
   };
 
   class App {
+    static VERSION = APP_VERSION;
+
     constructor() {
       this.isSyncScrollActive = true;
       this.isScrollingEditor = false;
       this.isScrollingPreview = false;
       this.scrollTimeout = null;
+
+      if (elements.appVersion) {
+        elements.appVersion.textContent = `v${APP_VERSION}`;
+      }
 
       this.initModules();
       this.initLayoutResizer();

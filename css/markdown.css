@@ -556,9 +556,14 @@
   border-collapse: collapse !important;
   display: table !important;
   margin: 1em 0 !important;
+  page-break-inside: auto !important;
+  break-inside: auto !important;
+  font-size: 11px !important;
+}
+
+.print-export-canvas tr {
   page-break-inside: avoid !important;
   break-inside: avoid !important;
-  font-size: 11px !important;
 }
 
 .print-export-canvas table th,

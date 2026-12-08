@@ -620,6 +620,12 @@ html, body {
   font-size: 0.7rem;
 }
 
+.status-version {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
 /* ==========================================================================
    Modals & Dialogs
    ========================================================================== */
