@@ -6,7 +6,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = '0.2';
+  const APP_VERSION = '0.3';
   window.APP_VERSION = APP_VERSION;
 
   // DOM Elements
@@ -31,6 +31,7 @@
     btnSave: document.getElementById('btn-save'),
     btnSaveAs: document.getElementById('btn-save-as'),
     btnExportPdf: document.getElementById('btn-export-pdf'),
+    btnExportDocx: document.getElementById('btn-export-docx'),
     btnPrintPdf: document.getElementById('btn-print-pdf'),
 
     // Views & Layout
@@ -331,8 +332,14 @@
         promptSaveAs: (defaultName) => this.showSaveAsPrompt(defaultName)
       });
 
-      // 4. PDF Exporter
+      // 4. PDF & DOCX Exporters
       this.pdfExporter = new window.PdfExporter(
+        elements.preview,
+        () => this.fileManager.currentFileName,
+        (msg, type) => this.showToast(msg, type)
+      );
+
+      this.docxExporter = new window.DocxExporter(
         elements.preview,
         () => this.fileManager.currentFileName,
         (msg, type) => this.showToast(msg, type)
@@ -350,6 +357,9 @@
       elements.btnSave.addEventListener('click', () => this.fileManager.saveFile(this.editor.getValue()));
       elements.btnSaveAs.addEventListener('click', () => this.fileManager.saveFileAs(this.editor.getValue()));
       elements.btnExportPdf.addEventListener('click', () => this.pdfExporter.exportDirectPdf());
+      if (elements.btnExportDocx) {
+        elements.btnExportDocx.addEventListener('click', () => this.docxExporter.exportDocx());
+      }
       elements.btnPrintPdf.addEventListener('click', () => this.pdfExporter.exportNativePrint());
     }
 

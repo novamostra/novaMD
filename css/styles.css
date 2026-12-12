@@ -984,10 +984,10 @@ kbd, .kbd {
 }
 
 /* ==========================================================================
-   Responsive Header Rules for Intermediate Screens (769px to 1200px)
+   Responsive Header Rules for Intermediate Screens (769px to 1280px)
    Prevents button collisions when window is resized or on tablet viewports
    ========================================================================== */
-@media (min-width: 769px) and (max-width: 1200px) {
+@media (min-width: 769px) and (max-width: 1280px) {
   .header-center .btn span {
     display: none !important;
   }
