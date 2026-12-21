@@ -301,7 +301,9 @@
   background-color: var(--bg-subtle);
   border-radius: 4px;
   border: 1px solid var(--border-subtle);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   vertical-align: baseline;
   max-width: 100%;
 }
@@ -513,7 +515,9 @@
   margin: 0 1px !important;
   border-radius: 4px !important;
   font-size: 85% !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
   vertical-align: baseline !important;
   max-width: 100% !important;
   color: #0f172a !important;
@@ -729,6 +733,203 @@
   .markdown-body .markdown-alert {
     padding: 0.5rem 0.75rem;
   }
+}
+
+/* ==========================================================================
+   Portable Markdown (PMD 0.1 + LAYOUT.md) Styles
+   ========================================================================== */
+
+[data-theme="dark"] .markdown-body.pmd-preview.pmd-has-style {
+  background-color: #ffffff;
+  color: #111111;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.markdown-body .pmd-figure {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+.markdown-body .pmd-figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body .pmd-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.markdown-body .pmd-directive {
+  margin: 0 0 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 0.25em solid #2e6e5a;
+  background-color: var(--bg-subtle);
+  border-radius: 0 6px 6px 0;
+}
+
+.markdown-body .pmd-directive.pmd-dir-contents {
+  border-left: none;
+  background-color: transparent;
+  padding: 0;
+}
+
+.markdown-body .pmd-directive > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body .pmd-directive-title {
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.3rem;
+  color: #2e6e5a;
+}
+
+.markdown-body .pmd-dir-note { border-left-color: #0969da; background-color: rgba(9, 105, 218, 0.08); }
+.markdown-body .pmd-dir-note .pmd-directive-title { color: #0969da; }
+.markdown-body .pmd-dir-tip { border-left-color: #1a7f37; background-color: rgba(26, 127, 55, 0.08); }
+.markdown-body .pmd-dir-tip .pmd-directive-title { color: #1a7f37; }
+.markdown-body .pmd-dir-important { border-left-color: #8250df; background-color: rgba(130, 80, 223, 0.08); }
+.markdown-body .pmd-dir-important .pmd-directive-title { color: #8250df; }
+.markdown-body .pmd-dir-warning { border-left-color: #9a6700; background-color: rgba(154, 103, 0, 0.08); }
+.markdown-body .pmd-dir-warning .pmd-directive-title { color: #9a6700; }
+.markdown-body .pmd-dir-caution { border-left-color: #cf222e; background-color: rgba(207, 34, 46, 0.08); }
+.markdown-body .pmd-dir-caution .pmd-directive-title { color: #cf222e; }
+
+.markdown-body mark.pmd-mark {
+  background-color: #ffe98a;
+  color: #111111;
+  padding: 0.05em 0.25em;
+  border-radius: 3px;
+}
+
+.markdown-body input.pmd-field {
+  font-family: inherit;
+  font-size: 0.95em;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  padding: 1px 4px;
+  min-width: 140px;
+  outline: none;
+}
+
+.markdown-body input.pmd-field:focus {
+  border-bottom-color: var(--accent-primary);
+}
+
+.markdown-body input.pmd-check,
+.markdown-body input.pmd-choice {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  margin: 0 0.3em 0 0;
+  cursor: pointer;
+  accent-color: var(--accent-primary);
+}
+
+.markdown-body .pmd-page-ref {
+  display: inline-block;
+  padding: 0 0.35em;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.85em;
+  font-family: var(--font-mono);
+}
+
+.markdown-body .pmd-align-left { text-align: left; }
+.markdown-body .pmd-align-center { text-align: center; }
+.markdown-body .pmd-align-right { text-align: right; }
+
+.markdown-body table caption {
+  caption-side: bottom;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  padding: 0.4rem 0;
+  text-align: left;
+}
+
+.markdown-body table caption.pmd-caption-top {
+  caption-side: top;
+}
+
+.markdown-body .pmd-missing-asset {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--danger-color);
+  background: var(--bg-subtle);
+  border: 1px dashed var(--danger-color);
+  border-radius: 4px;
+}
+
+/* PMD Threaded Comments Layer */
+.markdown-body .pmd-comments-section {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.markdown-body .pmd-comments-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem 0;
+}
+
+.markdown-body .pmd-comment {
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--bg-subtle);
+  font-size: 0.875rem;
+}
+
+.markdown-body .pmd-comment-reply {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  margin-left: 1rem;
+  border-left: 2px solid var(--accent-primary);
+}
+
+.markdown-body .pmd-comment-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.markdown-body .pmd-comment-date,
+.markdown-body .pmd-comment-loc {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.markdown-body .pmd-comment-quote {
+  font-style: italic;
+  color: var(--text-secondary);
+  padding: 0.15rem 0.5rem;
+  margin-bottom: 0.35rem;
+  border-left: 2px solid var(--border-strong);
+  background: rgba(255, 233, 138, 0.25);
+}
+
+.markdown-body .pmd-comment-body > :last-child {
+  margin-bottom: 0;
 }
 
 

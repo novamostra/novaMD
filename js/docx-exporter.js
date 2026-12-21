@@ -587,7 +587,7 @@
   class DocxBuilder {
     constructor(title, version) {
       this.title = title || 'Document';
-      this.version = version || '0.3';
+      this.version = version || '0.41';
       this.relIdCounter = 4; // 1=styles, 2=numbering, 3=settings
       this.rels = [];
       this.mediaFiles = [];
@@ -737,6 +737,37 @@
           };
           out.push(this.convertInlineNodes(node.childNodes, kbdState));
           continue;
+        }
+
+        if (tag === 'INPUT') {
+          const type = (node.getAttribute('type') || '').toLowerCase();
+          if (node.classList.contains('pmd-field') || type === 'text') {
+            const val = (node.value || node.getAttribute('value') || '').trim();
+            out.push(buildRunXml(val || '____________', {
+              ...state,
+              color: val ? '1A4F8B' : '64748B',
+              underline: 'single'
+            }));
+            continue;
+          }
+          if (node.classList.contains('pmd-check') || type === 'checkbox') {
+            const isChecked = Boolean(node.checked || node.hasAttribute('checked'));
+            const rId = this.getCheckboxRelId(isChecked);
+            if (rId) {
+              out.push(this.createInlineDrawingRunXml(rId, 118000, 118000, isChecked ? 'Checked' : 'Unchecked', '<w:rPr><w:position w:val="-2"/></w:rPr>') + buildRunXml(' ', state));
+            } else {
+              out.push(buildRunXml(isChecked ? '\u2611 ' : '\u2610 ', { ...state, color: isChecked ? '2563EB' : '64748B' }));
+            }
+            continue;
+          }
+          if (node.classList.contains('pmd-choice') || type === 'radio') {
+            const isChecked = Boolean(node.checked || node.hasAttribute('checked'));
+            out.push(buildRunXml(isChecked ? '\u25C9 ' : '\u25CB ', {
+              ...state,
+              color: isChecked ? '2563EB' : '64748B'
+            }));
+            continue;
+          }
         }
 
         if (tag === 'MARK') {
@@ -907,8 +938,14 @@
         } else if (tag === 'TABLE') {
           blocks.push(this.convertTable(node, context));
           this.lastWasPageBreak = false;
-        } else if (node.classList.contains('markdown-alert')) {
+        } else if (node.classList.contains('markdown-alert') || node.classList.contains('pmd-dir-note') || node.classList.contains('pmd-dir-tip') || node.classList.contains('pmd-dir-important') || node.classList.contains('pmd-dir-warning') || node.classList.contains('pmd-dir-caution')) {
           blocks.push(this.convertAlert(node, context));
+          this.lastWasPageBreak = false;
+        } else if (node.classList.contains('pmd-comments-section')) {
+          blocks.push(...this.convertNodes(node.childNodes, {
+            ...context,
+            inlineStyle: { ...(context.inlineStyle || {}), fontSizeHalfPt: 19, color: '334155' }
+          }));
           this.lastWasPageBreak = false;
         } else if (tag === 'BLOCKQUOTE') {
           blocks.push(this.convertBlockquote(node, context));
@@ -1136,6 +1173,8 @@
         el.tagName === 'FIGURE' ||
         el.classList.contains('code-block-wrapper') ||
         el.classList.contains('markdown-alert') ||
+        el.classList.contains('pmd-directive') ||
+        el.classList.contains('pmd-comments-section') ||
         isManualPageBreak(el)
       );
     }
@@ -1290,7 +1329,10 @@
             }
           }
 
-          const alignAttr = (cell.getAttribute('align') || cell.style.textAlign || '').toLowerCase();
+          const alignClass = cell.classList.contains('pmd-align-center')
+            ? 'center'
+            : (cell.classList.contains('pmd-align-right') ? 'right' : '');
+          const alignAttr = (alignClass || cell.getAttribute('align') || cell.style.textAlign || '').toLowerCase();
           const jc = alignAttr === 'center' ? 'center' : (alignAttr === 'right' ? 'right' : 'left');
           const shdFill = isHeader ? 'F1F5F9' : (isStriped ? 'F8FAFC' : null);
 
@@ -1347,7 +1389,25 @@
       const tblGrid = colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('');
       const tblInd = tblIndent > 0 ? `<w:tblInd w:w="${tblIndent}" w:type="dxa"/>` : '';
 
+      const captionEl = Array.from(tableEl.children).find(c => c.tagName === 'CAPTION');
+      let captionPara = '';
+      let captionTop = false;
+      if (captionEl) {
+        captionTop = captionEl.classList.contains('pmd-caption-top');
+        const capRuns = this.convertInlineNodes(
+          captionEl.childNodes,
+          this.createInlineState({ italic: true, color: '475569', fontSizeHalfPt: 18 })
+        );
+        if (capRuns) {
+          captionPara = buildParagraphXml(capRuns, {
+            spacingBefore: captionTop ? 80 : 40,
+            spacingAfter: captionTop ? 60 : 120
+          });
+        }
+      }
+
       return (
+        (captionTop ? captionPara : '') +
         `<w:tbl>` +
         `<w:tblPr>` +
         `<w:tblW w:w="${tblWidth}" w:type="dxa"/>` +
@@ -1369,14 +1429,14 @@
         `<w:tblGrid>${tblGrid}</w:tblGrid>` +
         xmlRows.join('') +
         `</w:tbl>` +
-        buildParagraphXml('', { spacingBefore: 0, spacingAfter: 120 })
+        (!captionTop && captionPara ? captionPara : buildParagraphXml('', { spacingBefore: 0, spacingAfter: 120 }))
       );
     }
 
     convertAlert(alertEl, context) {
       let alertType = 'note';
       for (const key of Object.keys(ALERT_THEMES)) {
-        if (alertEl.classList.contains(`markdown-alert-${key}`)) {
+        if (alertEl.classList.contains(`markdown-alert-${key}`) || alertEl.classList.contains(`pmd-dir-${key}`)) {
           alertType = key;
           break;
         }
@@ -1400,7 +1460,10 @@
       });
 
       const bodyHost = alertEl.querySelector('.markdown-alert-content') || alertEl;
-      const bodyBlocks = this.convertNodes(bodyHost.childNodes, {
+      const bodyChildNodes = Array.from(bodyHost.childNodes).filter(n =>
+        !(n.nodeType === Node.ELEMENT_NODE && n.classList && n.classList.contains('pmd-directive-title'))
+      );
+      const bodyBlocks = this.convertNodes(bodyChildNodes, {
         availableWidthTwips: innerWidth,
         indentLeft: 0,
         inTableCell: true,
@@ -1975,7 +2038,7 @@
      */
     getDocxFileName() {
       const name = this.getFileName ? this.getFileName() : 'document';
-      const baseName = name.replace(/\.(md|markdown|txt|docx|pdf)$/i, '');
+      const baseName = name.replace(/\.(md|markdown|pmd|txt|docx|pdf)$/i, '');
       return `${baseName || 'document'}.docx`;
     }
 
@@ -1994,7 +2057,7 @@
         const cloneRoot = prepareDocxClone(this.previewElement);
         const builder = new DocxBuilder(
           docxFileName.replace(/\.docx$/i, ''),
-          window.APP_VERSION || '0.3'
+          window.APP_VERSION || '0.41'
         );
         builder.buildFromRoot(cloneRoot);
 

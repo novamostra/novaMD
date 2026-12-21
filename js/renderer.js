@@ -27,6 +27,7 @@
 
   class MarkdownRenderer {
     constructor() {
+      this.lastPmdMeta = null;
       this.initMarked();
     }
 
@@ -148,26 +149,72 @@
         .replace(/'/g, '&#39;');
     }
 
+    applyPmdStyle(cssText) {
+      let styleEl = document.head.querySelector('#pmd-document-style');
+      if (!cssText || !cssText.trim()) {
+        if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+        return;
+      }
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'pmd-document-style';
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = cssText;
+    }
+
     /**
-     * Parse markdown to safe HTML string
+     * Parse markdown (GFM or PMD 0.1) to safe HTML string
      * @param {string} markdown
+     * @param {Object|null} pmdContext
      * @returns {string} HTML string
      */
-    render(markdown) {
+    render(markdown, pmdContext = null) {
       currentTaskIndex = 0;
-      if (!markdown || !markdown.trim()) {
+      const isRawPmd = Boolean(window.PmdEngine && window.PmdEngine.isPmd(markdown));
+      const isPmd = Boolean(window.PmdEngine && ((pmdContext && pmdContext.isPmd) || isRawPmd));
+
+      if (!isPmd && (!markdown || !markdown.trim())) {
+        this.applyPmdStyle('');
+        this.lastPmdMeta = null;
         return '<p class="preview-placeholder">No content to preview yet. Start typing in the editor on the left.</p>';
       }
+
       try {
-        // Pre-process manual page breaks: <!-- pagebreak -->, <!-- page-break -->, <!-- newpage -->
-        const processedMarkdown = markdown.replace(/<!--\s*(page[-_]?break|newpage)\s*-->/gi, '<div class="html2pdf__page-break page-break" aria-hidden="true"></div>');
-        const rawHtml = marked.parse(processedMarkdown);
+        let rawHtml = '';
+        if (isPmd) {
+          const doc = isRawPmd && (!pmdContext || !pmdContext.isPmd)
+            ? window.PmdEngine.parse(markdown)
+            : {
+                ...pmdContext,
+                body: String(markdown || '').replace(/\r\n?/g, '\n')
+              };
+          const bodyHtml = window.PmdEngine.renderBody(doc, marked);
+          const commentsHtml = window.PmdEngine.renderComments(doc, marked);
+          rawHtml = bodyHtml + (commentsHtml ? '\n' + commentsHtml : '');
+
+          const scopedCss = window.PmdEngine.buildScopedStyleCss(doc.style, doc.assets);
+          this.applyPmdStyle(scopedCss);
+          this.lastPmdMeta = { isPmd: true, hasStyle: Boolean(scopedCss), doc };
+        } else {
+          this.applyPmdStyle('');
+          this.lastPmdMeta = null;
+          // Pre-process manual page breaks: <!-- pagebreak -->, <!-- page-break -->, <!-- newpage -->
+          const processedMarkdown = markdown.replace(/<!--\s*(page[-_]?break|newpage)\s*-->/gi, '<div class="html2pdf__page-break page-break" aria-hidden="true"></div>');
+          rawHtml = marked.parse(processedMarkdown);
+        }
 
         // Sanitize with DOMPurify to eliminate Client-Side XSS
         if (window.DOMPurify) {
           return window.DOMPurify.sanitize(rawHtml, {
-            ADD_TAGS: ['input', 'button', 'svg', 'path'],
-            ADD_ATTR: ['data-task-index', 'target', 'rel', 'aria-label', 'aria-hidden'],
+            ADD_TAGS: ['input', 'button', 'svg', 'path', 'figure', 'figcaption', 'mark', 'caption', 'section'],
+            ADD_ATTR: [
+              'data-task-index', 'data-pmd-field', 'data-pmd-check', 'data-pmd-choice',
+              'data-pmd-page-of', 'data-pmd-directive', 'data-pmd-inline', 'data-raw-value',
+              'data-pmd-line', 'data-pmd-id', 'colspan', 'rowspan', 'lang', 'dir', 'name', 'value',
+              'type', 'checked', 'placeholder', 'target', 'rel', 'aria-label', 'aria-hidden'
+            ],
+            FORBID_TAGS: ['form', 'style', 'iframe', 'object', 'embed', 'base', 'meta', 'link', 'script'],
             FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onblur'],
             USE_PROFILES: { html: true, svg: true }
           });
@@ -181,11 +228,12 @@
     }
 
     /**
-     * Attach interactive handlers (copy buttons, task list toggling) to a rendered container
+     * Attach interactive handlers (copy buttons, task checkboxes, PMD form fields, internal links)
      * @param {HTMLElement} container
-     * @param {Function} onTaskToggle - callback when a checkbox is clicked: (taskIndex, newChecked) => void
+     * @param {Function} onTaskToggle - (taskIndex, newChecked) => void
+     * @param {Function} [onPmdFormChange] - (fieldName, newValue) => void
      */
-    attachInteractivity(container, onTaskToggle) {
+    attachInteractivity(container, onTaskToggle, onPmdFormChange) {
       // 1. Copy code buttons
       container.querySelectorAll('.copy-code-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -197,7 +245,6 @@
 
           const textToCopy = codeEl.innerText;
           navigator.clipboard.writeText(textToCopy).then(() => {
-            const labelSpan = btn.querySelector('span');
             btn.innerHTML = `${CHECK_ICON}<span>Copied!</span>`;
             btn.classList.add('copied');
             setTimeout(() => {
@@ -210,15 +257,71 @@
         });
       });
 
-      // 2. Interactive task list checkboxes
+      // 2. Interactive task list checkboxes (GFM)
       if (typeof onTaskToggle === 'function') {
         container.querySelectorAll('.task-list-item-checkbox').forEach(chk => {
-          chk.addEventListener('change', (e) => {
+          chk.addEventListener('change', () => {
             const index = parseInt(chk.getAttribute('data-task-index'), 10);
             onTaskToggle(index, chk.checked);
           });
         });
       }
+
+      // 3. Interactive PMD form fields (:field, :check, :choice)
+      if (typeof onPmdFormChange === 'function') {
+        container.querySelectorAll('.pmd-field').forEach(inputEl => {
+          inputEl.addEventListener('input', () => {
+            const name = inputEl.getAttribute('data-pmd-field');
+            inputEl.setAttribute('value', inputEl.value);
+            if (name) onPmdFormChange(name, inputEl.value);
+          });
+        });
+
+        container.querySelectorAll('.pmd-check').forEach(chkEl => {
+          chkEl.addEventListener('change', () => {
+            const name = chkEl.getAttribute('data-pmd-check');
+            if (chkEl.checked) chkEl.setAttribute('checked', '');
+            else chkEl.removeAttribute('checked');
+            if (name) onPmdFormChange(name, chkEl.checked ? 'yes' : 'no');
+          });
+        });
+
+        container.querySelectorAll('.pmd-choice').forEach(radioEl => {
+          radioEl.addEventListener('change', () => {
+            const name = radioEl.getAttribute('data-pmd-choice');
+            if (!name || !radioEl.checked) return;
+            container.querySelectorAll('.pmd-choice').forEach(peer => {
+              if (peer.getAttribute('data-pmd-choice') !== name) return;
+              if (peer === radioEl) peer.setAttribute('checked', '');
+              else peer.removeAttribute('checked');
+            });
+            onPmdFormChange(name, radioEl.value);
+          });
+        });
+      }
+
+      // 4. Internal #id anchor links inside preview pane (no selector interpolation)
+      container.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (!href || href === '#') return;
+          const rawTargetId = href.slice(1);
+          const unprefixedId = rawTargetId.startsWith('pmd-id-') ? rawTargetId.slice(7) : rawTargetId;
+          let target = null;
+          container.querySelectorAll('[id], [data-pmd-id]').forEach(el => {
+            if (target) return;
+            const elId = el.getAttribute('id');
+            const pmdId = el.getAttribute('data-pmd-id');
+            if (elId === rawTargetId || elId === `pmd-id-${unprefixedId}` || pmdId === unprefixedId) {
+              target = el;
+            }
+          });
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
     }
   }
 

@@ -6,7 +6,7 @@
 (function() {
   'use strict';
 
-  const APP_VERSION = '0.3';
+  const APP_VERSION = '0.41';
   window.APP_VERSION = APP_VERSION;
 
   // DOM Elements
@@ -32,6 +32,7 @@
     btnSaveAs: document.getElementById('btn-save-as'),
     btnExportPdf: document.getElementById('btn-export-pdf'),
     btnExportDocx: document.getElementById('btn-export-docx'),
+    btnExportPmd: document.getElementById('btn-export-pmd'),
     btnPrintPdf: document.getElementById('btn-print-pdf'),
 
     // Views & Layout
@@ -96,8 +97,24 @@
     statChars: document.getElementById('stat-chars'),
     statReading: document.getElementById('stat-reading'),
     statusMessage: document.getElementById('status-message'),
+    statusFormat: document.getElementById('status-format'),
     appVersion: document.getElementById('app-version'),
     toastContainer: document.getElementById('toast-container'),
+
+    // PMD Inspector Dialog
+    pmdDialog: document.getElementById('pmd-dialog'),
+    pmdMetaTitle: document.getElementById('pmd-meta-title'),
+    pmdMetaAuthors: document.getElementById('pmd-meta-authors'),
+    pmdMetaDate: document.getElementById('pmd-meta-date'),
+    pmdMetaLang: document.getElementById('pmd-meta-lang'),
+    pmdMetaSubject: document.getElementById('pmd-meta-subject'),
+    pmdMetaKeywords: document.getElementById('pmd-meta-keywords'),
+    pmdAssetsList: document.getElementById('pmd-assets-list'),
+    pmdAssetInput: document.getElementById('pmd-asset-input'),
+    btnPmdAddAsset: document.getElementById('btn-pmd-add-asset'),
+    pmdValidationList: document.getElementById('pmd-validation-list'),
+    btnPmdApplyMeta: document.getElementById('btn-pmd-apply-meta'),
+    btnPmdDialogExport: document.getElementById('btn-pmd-dialog-export'),
 
     // Highlight styles
     hljsLight: document.getElementById('hljs-light'),
@@ -112,6 +129,7 @@
       this.isScrollingEditor = false;
       this.isScrollingPreview = false;
       this.scrollTimeout = null;
+      this.pmdState = null;
 
       if (elements.appVersion) {
         elements.appVersion.textContent = `v${APP_VERSION}`;
@@ -125,10 +143,19 @@
       this.initFormattingToolbar();
       this.initShortcuts();
       this.initDialogs();
+      this.initPmdInspector();
       this.initSyncScroll();
 
       // Load initial content
-      const initialText = this.fileManager.loadInitialContent();
+      let initialText = this.fileManager.loadInitialContent();
+      if (window.PmdEngine && window.PmdEngine.isPmd(initialText)) {
+        const parsed = window.PmdEngine.parse(initialText);
+        this.pmdState = parsed;
+        this.fileManager.savePmdState(parsed);
+        initialText = parsed.body;
+      } else if (/\.pmd$/i.test(this.fileManager.currentFileName)) {
+        this.pmdState = this.fileManager.loadPmdState();
+      }
       this.editor.setValue(initialText);
       this.render();
       this.fileManager.setDirty(false);
@@ -311,6 +338,10 @@
         elements.editorTextarea,
         elements.lineNumbers,
         (content) => {
+          if (this.pmdState) {
+            this.pmdState.layoutValid = false;
+            this.fileManager.savePmdState(this.pmdState);
+          }
           this.render();
           this.fileManager.scheduleAutosave(content);
         },
@@ -323,16 +354,57 @@
         dirtyIndicator: elements.dirtyIndicator,
         fileInput: elements.fileInput,
         onContentLoaded: (content, filename) => {
-          this.editor.setValue(content);
-          this.render();
-          this.showToast(`Loaded "${filename}"`, 'success');
+          const isPmdFile = Boolean(window.PmdEngine && (/\.pmd$/i.test(filename) || window.PmdEngine.isPmd(content)));
+          if (isPmdFile) {
+            const parsed = window.PmdEngine.parse(content);
+            this.pmdState = parsed;
+            this.fileManager.savePmdState(parsed);
+            this.editor.setValue(parsed.body);
+            this.render();
+            const val = window.PmdEngine.validate(parsed);
+            if (!val.valid) {
+              this.showToast(`Loaded "${filename}" (${val.errors.length} PMD issue(s))`, 'info');
+            } else {
+              this.showToast(`Loaded Portable Markdown "${filename}"`, 'success');
+            }
+          } else {
+            this.pmdState = null;
+            this.fileManager.clearPmdState();
+            this.editor.setValue(content);
+            this.render();
+            this.showToast(`Loaded "${filename}"`, 'success');
+          }
+        },
+        serializeForSave: (rawContent, targetFileName) => {
+          if (window.PmdEngine && (/\.pmd$/i.test(targetFileName) || window.PmdEngine.isPmd(rawContent))) {
+            const result = window.PmdEngine.convertGfmToPmd(rawContent, {
+              fileName: targetFileName,
+              previewElement: elements.preview,
+              existingPmdState: this.pmdState
+            });
+            this.pmdState = result.doc;
+            this.fileManager.savePmdState(result.doc);
+            if (window.PmdEngine.isPmd(rawContent)) {
+              this.editor.setValue(result.doc.body);
+              this.render();
+            } else {
+              this.updatePmdStatusUi(result.validation);
+            }
+            return result.text;
+          }
+          if (this.pmdState) {
+            this.pmdState = null;
+            this.fileManager.clearPmdState();
+            this.updatePmdStatusUi();
+          }
+          return rawContent;
         },
         onStatus: (msg, type) => this.showToast(msg, type),
         confirm: (opts) => this.showConfirm(opts),
         promptSaveAs: (defaultName) => this.showSaveAsPrompt(defaultName)
       });
 
-      // 4. PDF & DOCX Exporters
+      // 4. PDF, DOCX & PMD Exporters
       this.pdfExporter = new window.PdfExporter(
         elements.preview,
         () => this.fileManager.currentFileName,
@@ -345,10 +417,21 @@
         (msg, type) => this.showToast(msg, type)
       );
 
+      if (window.PmdExporter) {
+        this.pmdExporter = new window.PmdExporter(
+          () => this.editor.getValue(),
+          () => this.fileManager.currentFileName,
+          () => elements.preview,
+          () => this.pmdState,
+          (msg, type) => this.showToast(msg, type)
+        );
+      }
+
       // Header button bindings
       elements.btnNew.addEventListener('click', async () => {
         const created = await this.fileManager.newDocument();
         if (created) {
+          this.pmdState = null;
           this.editor.setValue('');
           this.render();
         }
@@ -360,21 +443,328 @@
       if (elements.btnExportDocx) {
         elements.btnExportDocx.addEventListener('click', () => this.docxExporter.exportDocx());
       }
+      if (elements.btnExportPmd && this.pmdExporter) {
+        elements.btnExportPmd.addEventListener('click', () => {
+          const res = this.pmdExporter.exportPmd();
+          if (res && res.validation) {
+            this.updatePmdStatusUi(res.validation);
+          }
+        });
+      }
       elements.btnPrintPdf.addEventListener('click', () => this.pdfExporter.exportNativePrint());
     }
 
     /**
-     * Render current markdown to preview pane
+     * Render current markdown (or active PMD body) to preview pane
      */
     render() {
       const markdown = this.editor.getValue();
-      const html = this.renderer.render(markdown);
+      const html = this.renderer.render(markdown, this.pmdState);
+      const pmdMeta = this.renderer.lastPmdMeta;
+
+      elements.preview.classList.toggle('pmd-preview', Boolean(pmdMeta && pmdMeta.isPmd));
+      elements.preview.classList.toggle('pmd-has-style', Boolean(pmdMeta && pmdMeta.hasStyle));
       elements.preview.innerHTML = html;
 
-      // Attach code copying & task checkbox synchronization
-      this.renderer.attachInteractivity(elements.preview, (taskIndex, newChecked) => {
-        this.editor.toggleTaskCheckbox(taskIndex, newChecked);
-      });
+      // Attach code copying, GFM task checkbox sync, and PMD interactive form fields
+      this.renderer.attachInteractivity(
+        elements.preview,
+        (taskIndex, newChecked) => {
+          this.editor.toggleTaskCheckbox(taskIndex, newChecked);
+        },
+        (fieldName, newValue) => {
+          this.handlePmdFormChange(fieldName, newValue);
+        }
+      );
+
+      this.updatePmdStatusUi();
+    }
+
+    handlePmdFormChange(fieldName, value) {
+      if (!fieldName || !window.PmdEngine) return;
+      if (!this.pmdState && this.renderer.lastPmdMeta && this.renderer.lastPmdMeta.doc) {
+        this.pmdState = this.renderer.lastPmdMeta.doc;
+      }
+      if (!this.pmdState) return;
+      if (!(this.pmdState.form instanceof Map)) {
+        this.pmdState.form = new Map();
+      }
+      const trimmed = String(value == null ? '' : value).replace(/\r?\n/g, ' ').trim();
+      if (trimmed === '') {
+        this.pmdState.form.delete(fieldName);
+      } else {
+        this.pmdState.form.set(fieldName, trimmed);
+      }
+      this.pmdState.layoutValid = false;
+      this.fileManager.setDirty(true);
+      this.fileManager.savePmdState(this.pmdState);
+      this.updatePmdStatusUi();
+    }
+
+    getActivePmdDocForValidation() {
+      if (!window.PmdEngine) return null;
+      const editorVal = this.editor.getValue();
+      if (window.PmdEngine.isPmd(editorVal) && (!this.pmdState || !this.pmdState.isPmd)) {
+        return window.PmdEngine.parse(editorVal);
+      }
+      if (this.pmdState && this.pmdState.isPmd) {
+        return {
+          ...this.pmdState,
+          body: editorVal.replace(/\r\n?/g, '\n'),
+          metaEntries: window.PmdEngine.syncMetaEntries(this.pmdState.meta || {})
+        };
+      }
+      return null;
+    }
+
+    updatePmdStatusUi(precomputedValidation = null) {
+      if (!elements.statusFormat) return;
+      elements.statusFormat.classList.remove('status-badge-valid', 'status-badge-warn');
+      const activeDoc = this.getActivePmdDocForValidation();
+      if (activeDoc && window.PmdEngine) {
+        const val = precomputedValidation || window.PmdEngine.validate(activeDoc);
+        const ver = activeDoc.version || '0.1';
+        if (val.valid) {
+          elements.statusFormat.textContent = `PMD ${ver} · Valid`;
+          elements.statusFormat.classList.add('status-badge-valid');
+          elements.statusFormat.title = 'Valid PMD container — click to inspect metadata, assets, and validation';
+        } else {
+          elements.statusFormat.textContent = `PMD ${ver} · ${val.errors.length} Issue${val.errors.length === 1 ? '' : 's'}`;
+          elements.statusFormat.classList.add('status-badge-warn');
+          elements.statusFormat.title = `${val.errors.length} PMD validation issue(s) — click to inspect`;
+        }
+      } else {
+        elements.statusFormat.textContent = 'Markdown (GFM)';
+        elements.statusFormat.title = 'Click to inspect or configure Portable Markdown (PMD) metadata and assets';
+      }
+    }
+
+    ensureMutablePmdState() {
+      if (!window.PmdEngine) return null;
+      if (!this.pmdState) {
+        const conv = window.PmdEngine.convertGfmToPmd(this.editor.getValue(), {
+          fileName: this.fileManager.currentFileName,
+          previewElement: elements.preview,
+          existingPmdState: null
+        });
+        this.pmdState = {
+          ...conv.doc,
+          body: this.editor.getValue().replace(/\r\n?/g, '\n')
+        };
+      }
+      return this.pmdState;
+    }
+
+    initPmdInspector() {
+      if (!elements.pmdDialog || !window.PmdEngine) return;
+
+      const openInspector = () => {
+        this.populatePmdDialog();
+        elements.pmdDialog.showModal();
+      };
+
+      if (elements.statusFormat) elements.statusFormat.addEventListener('click', openInspector);
+
+      if (elements.btnPmdAddAsset && elements.pmdAssetInput) {
+        elements.btnPmdAddAsset.addEventListener('click', () => elements.pmdAssetInput.click());
+        elements.pmdAssetInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const MAX_ASSET_BYTES = 10 * 1024 * 1024;
+          const ALLOWED_ASSET_MIME = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml']);
+          const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+          const isAllowedExt = /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name);
+
+          if (file.size > MAX_ASSET_BYTES) {
+            this.showToast('Image asset exceeds 10 MB limit.', 'error');
+            elements.pmdAssetInput.value = '';
+            return;
+          }
+          if ((!file.type && !isAllowedExt) || (file.type && !ALLOWED_ASSET_MIME.has(file.type))) {
+            this.showToast('Unsupported image format. Allowed: PNG, JPEG, GIF, WebP, SVG.', 'error');
+            elements.pmdAssetInput.value = '';
+            return;
+          }
+
+          const pmdDoc = this.ensureMutablePmdState();
+          if (!pmdDoc) return;
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            let baseId = file.name.toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^[^a-z0-9]+/, '') || 'asset';
+            let uniqueId = baseId;
+            let n = 2;
+            while (pmdDoc.assets.has(uniqueId)) {
+              uniqueId = `${baseId}-${n++}`;
+            }
+
+            let asset;
+            if (isSvg) {
+              asset = { id: uniqueId, mediaType: 'image/svg+xml', encoding: 'utf8', rawContent: String(reader.result || '') };
+            } else {
+              const dataUrl = String(reader.result || '');
+              const comma = dataUrl.indexOf(',');
+              const b64 = comma !== -1 ? dataUrl.slice(comma + 1) : '';
+              const mimeMatch = dataUrl.match(/^data:(image\/(?:png|jpeg|gif|webp));base64,/i);
+              const mediaType = mimeMatch ? mimeMatch[1].toLowerCase() : (ALLOWED_ASSET_MIME.has(file.type) ? file.type : 'image/png');
+              asset = { id: uniqueId, mediaType, encoding: 'base64', rawContent: b64 };
+            }
+
+            pmdDoc.assets.set(uniqueId, asset);
+            if (!Array.isArray(pmdDoc.assetList)) pmdDoc.assetList = [];
+            pmdDoc.assetList.push(asset);
+
+            const alt = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]\r\n\\]/g, '') || 'image';
+            const ta = elements.editorTextarea;
+            this.editor.executeReplacement(ta.selectionStart, ta.selectionEnd, `![${alt}](asset:${uniqueId})`);
+            this.fileManager.savePmdState(pmdDoc);
+            this.populatePmdDialog();
+            this.showToast(`Embedded asset "${uniqueId}"`, 'success');
+          };
+          if (isSvg) reader.readAsText(file);
+          else reader.readAsDataURL(file);
+          elements.pmdAssetInput.value = '';
+        });
+      }
+
+      const applyDialogMetadata = () => {
+        const pmdDoc = this.ensureMutablePmdState();
+        if (!pmdDoc) return;
+        pmdDoc.meta = {
+          ...(pmdDoc.meta || { extra: [] }),
+          title: (elements.pmdMetaTitle.value || '').trim(),
+          authors: (elements.pmdMetaAuthors.value || '').split(',').map(s => s.trim()).filter(Boolean),
+          date: (elements.pmdMetaDate.value || '').trim(),
+          lang: (elements.pmdMetaLang.value || '').trim(),
+          subject: (elements.pmdMetaSubject.value || '').trim(),
+          keywords: (elements.pmdMetaKeywords.value || '').split(',').map(s => s.trim()).filter(Boolean)
+        };
+        pmdDoc.metaEntries = window.PmdEngine.syncMetaEntries(pmdDoc.meta);
+        pmdDoc.layoutValid = false;
+        this.fileManager.setDirty(true);
+        this.fileManager.savePmdState(pmdDoc);
+        this.updatePmdStatusUi();
+      };
+
+      if (elements.btnPmdApplyMeta) {
+        elements.btnPmdApplyMeta.addEventListener('click', () => {
+          applyDialogMetadata();
+          elements.pmdDialog.close();
+          this.showToast('Updated PMD metadata', 'success');
+        });
+      }
+
+      if (elements.btnPmdDialogExport && this.pmdExporter) {
+        elements.btnPmdDialogExport.addEventListener('click', () => {
+          applyDialogMetadata();
+          elements.pmdDialog.close();
+          const res = this.pmdExporter.exportPmd();
+          if (res && res.validation) this.updatePmdStatusUi(res.validation);
+        });
+      }
+    }
+
+    populatePmdDialog() {
+      if (!window.PmdEngine) return;
+      const active = this.getActivePmdDocForValidation();
+      const previewDoc = active || window.PmdEngine.convertGfmToPmd(this.editor.getValue(), {
+        fileName: this.fileManager.currentFileName,
+        previewElement: elements.preview
+      }).doc;
+
+      const meta = previewDoc.meta || {};
+      elements.pmdMetaTitle.value = meta.title || '';
+      elements.pmdMetaAuthors.value = (meta.authors || []).join(', ');
+      elements.pmdMetaDate.value = meta.date || '';
+      elements.pmdMetaLang.value = meta.lang || '';
+      elements.pmdMetaSubject.value = meta.subject || '';
+      elements.pmdMetaKeywords.value = (meta.keywords || []).join(', ');
+
+      // Render assets list
+      const assetsContainer = elements.pmdAssetsList;
+      assetsContainer.innerHTML = '';
+      const assetArr = previewDoc.assetList && previewDoc.assetList.length
+        ? previewDoc.assetList
+        : Array.from((previewDoc.assets && previewDoc.assets.values()) || []);
+      if (assetArr.length === 0) {
+        const emptyMsg = document.createElement('p');
+        emptyMsg.className = 'pmd-empty-note';
+        emptyMsg.textContent = 'No embedded assets yet. Images will be embedded automatically on .pmd export, or use "Embed Image Asset".';
+        assetsContainer.appendChild(emptyMsg);
+      } else {
+        assetArr.forEach(asset => {
+          const row = document.createElement('div');
+          row.className = 'pmd-asset-item';
+
+          const info = document.createElement('div');
+          info.className = 'pmd-asset-info';
+          const idSpan = document.createElement('code');
+          idSpan.textContent = `asset:${asset.id}`;
+          const metaSpan = document.createElement('span');
+          metaSpan.className = 'pmd-asset-type';
+          metaSpan.textContent = `${asset.mediaType} (${asset.encoding})`;
+          info.appendChild(idSpan);
+          info.appendChild(metaSpan);
+          row.appendChild(info);
+
+          const actions = document.createElement('div');
+          actions.className = 'pmd-asset-actions';
+          if (String(asset.mediaType || '').startsWith('image/') && this.pmdState) {
+            const insertBtn = document.createElement('button');
+            insertBtn.type = 'button';
+            insertBtn.className = 'btn';
+            insertBtn.textContent = 'Insert';
+            insertBtn.addEventListener('click', () => {
+              const ta = elements.editorTextarea;
+              this.editor.executeReplacement(ta.selectionStart, ta.selectionEnd, `![${asset.id}](asset:${asset.id})`);
+              elements.pmdDialog.close();
+            });
+            actions.appendChild(insertBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn';
+            delBtn.textContent = 'Remove';
+            delBtn.addEventListener('click', () => {
+              this.pmdState.assets.delete(asset.id);
+              this.pmdState.assetList = this.pmdState.assetList.filter(a => a.id !== asset.id);
+              this.fileManager.setDirty(true);
+              this.fileManager.savePmdState(this.pmdState);
+              this.render();
+              this.populatePmdDialog();
+            });
+            actions.appendChild(delBtn);
+          }
+          row.appendChild(actions);
+          assetsContainer.appendChild(row);
+        });
+      }
+
+      // Render validation results
+      const valContainer = elements.pmdValidationList;
+      valContainer.innerHTML = '';
+      const val = window.PmdEngine.validate(previewDoc);
+      if (val.valid) {
+        const ok = document.createElement('div');
+        ok.className = 'pmd-val-ok';
+        ok.textContent = active
+          ? 'Valid PMD 0.1 container (0 errors).'
+          : 'GFM document converts cleanly to a valid PMD 0.1 container (0 errors).';
+        valContainer.appendChild(ok);
+      } else {
+        val.errors.forEach(err => {
+          const item = document.createElement('div');
+          item.className = 'pmd-val-error';
+          const codeEl = document.createElement('code');
+          codeEl.textContent = err.code;
+          const msgEl = document.createElement('span');
+          msgEl.textContent = ` (line ${err.line}): ${err.message}`;
+          item.appendChild(codeEl);
+          item.appendChild(msgEl);
+          valContainer.appendChild(item);
+        });
+      }
     }
 
     /**
@@ -743,6 +1133,7 @@
           e.preventDefault();
           this.fileManager.newDocument().then((created) => {
             if (created) {
+              this.pmdState = null;
               this.editor.setValue('');
               this.render();
             }

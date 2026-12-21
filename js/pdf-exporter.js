@@ -14,7 +14,6 @@
   const PAGE_SAFETY_BUFFER_PX = 32;
   const CANVAS_BOTTOM_CUSHION_PX = 16;
   const MIN_HEADING_TAIL_PX = 64;
-  const LONG_INLINE_CODE_CHARS = 45;
   const STYLE_ELEMENT_ID = 'novamd-pdf-export-styles';
 
   /**
@@ -348,17 +347,12 @@
       margin: 0 1px !important;
       border-radius: 4px !important;
       font-size: 85% !important;
-      white-space: nowrap !important;
-      vertical-align: baseline !important;
-      max-width: 100% !important;
-      color: #0f172a !important;
-    }
-
-    .pdf-export-page code.pdf-inline-code-wrap {
-      display: inline !important;
       white-space: normal !important;
       overflow-wrap: anywhere !important;
       word-break: break-word !important;
+      vertical-align: baseline !important;
+      max-width: 100% !important;
+      color: #0f172a !important;
     }
 
     .pdf-export-page .code-block-wrapper {
@@ -432,6 +426,77 @@
       font-size: 11px !important;
       color: #64748b !important;
       margin-top: 5px !important;
+    }
+
+    .pdf-export-page .pmd-directive {
+      padding: 8px 12px !important;
+      margin: 0 0 0.9em 0 !important;
+      border-left: 4px solid #2e6e5a !important;
+      background-color: #f4f8f6 !important;
+      border-radius: 0 6px 6px 0 !important;
+    }
+
+    .pdf-export-page .pmd-directive.pmd-dir-contents {
+      border-left: none !important;
+      background-color: transparent !important;
+      padding: 0 !important;
+    }
+
+    .pdf-export-page .pmd-directive-title {
+      font-weight: 700 !important;
+      font-size: 11px !important;
+      letter-spacing: 0.04em !important;
+      margin-bottom: 4px !important;
+      color: #2e6e5a !important;
+    }
+
+    .pdf-export-page mark.pmd-mark {
+      background-color: #ffe98a !important;
+      color: #111111 !important;
+      padding: 0 2px !important;
+    }
+
+    .pdf-export-page input.pmd-field {
+      border: none !important;
+      border-bottom: 1px solid #475569 !important;
+      background: transparent !important;
+      font-size: inherit !important;
+      color: #1a4f8b !important;
+      padding: 0 3px !important;
+      min-width: 110px !important;
+    }
+
+    .pdf-export-page .pmd-align-left { text-align: left !important; }
+    .pdf-export-page .pmd-align-center { text-align: center !important; }
+    .pdf-export-page .pmd-align-right { text-align: right !important; }
+
+    .pdf-export-page table caption {
+      caption-side: bottom !important;
+      font-size: 11px !important;
+      font-style: italic !important;
+      color: #475569 !important;
+      padding-top: 4px !important;
+    }
+
+    .pdf-export-page table caption.pmd-caption-top {
+      caption-side: top !important;
+      padding-top: 0 !important;
+      padding-bottom: 4px !important;
+    }
+
+    .pdf-export-page .pmd-comments-section {
+      margin-top: 1.5em !important;
+      padding-top: 0.8em !important;
+      border-top: 1px solid #cbd5e1 !important;
+      font-size: 11.5px !important;
+    }
+
+    .pdf-export-page .pmd-comment {
+      margin-bottom: 8px !important;
+      padding: 6px 10px !important;
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 4px !important;
     }
 
     .pdf-export-page .page-break,
@@ -620,14 +685,6 @@
 
     // Remove copy buttons from code block headers
     workRoot.querySelectorAll('.copy-code-btn').forEach(el => el.remove());
-
-    // Ensure short inline code stays atomic and long inline code wraps cleanly
-    workRoot.querySelectorAll('code').forEach(el => {
-      if (el.closest('pre')) return;
-      if ((el.textContent || '').length > LONG_INLINE_CODE_CHARS) {
-        el.classList.add('pdf-inline-code-wrap');
-      }
-    });
 
     await waitForImages(workRoot);
     return workRoot;
@@ -1390,7 +1447,7 @@
      */
     getPdfFileName() {
       const name = this.getFileName ? this.getFileName() : 'document';
-      const baseName = name.replace(/\.(md|markdown|txt)$/i, '');
+      const baseName = name.replace(/\.(md|markdown|pmd|txt)$/i, '');
       return `${baseName || 'document'}.pdf`;
     }
 

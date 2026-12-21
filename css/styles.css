@@ -618,6 +618,29 @@ html, body {
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.7rem;
+  border: 1px solid transparent;
+}
+
+.status-badge-btn {
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.status-badge-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-active);
+}
+
+.status-badge-valid {
+  background: rgba(22, 163, 74, 0.14);
+  color: var(--success-color);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.status-badge-warn {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--warning-color);
+  border-color: rgba(217, 119, 6, 0.4);
 }
 
 .status-version {
@@ -987,7 +1010,7 @@ kbd, .kbd {
    Responsive Header Rules for Intermediate Screens (769px to 1280px)
    Prevents button collisions when window is resized or on tablet viewports
    ========================================================================== */
-@media (min-width: 769px) and (max-width: 1280px) {
+@media (min-width: 769px) and (max-width: 1380px) {
   .header-center .btn span {
     display: none !important;
   }
@@ -1357,6 +1380,112 @@ kbd, .kbd {
   .confirm-actions .btn,
   .dialog-footer .btn {
     flex: 1 1 auto !important;
+  }
+}
+
+/* PMD Inspector & Metadata Dialog */
+#pmd-dialog {
+  max-width: 640px;
+}
+
+.pmd-dialog-body {
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.pmd-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pmd-section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pmd-section-heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pmd-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.pmd-assets-list,
+.pmd-validation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pmd-asset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+
+.pmd-asset-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.pmd-asset-type {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.pmd-asset-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.pmd-empty-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.pmd-val-ok {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--success-color);
+  font-size: 0.825rem;
+  font-weight: 500;
+}
+
+.pmd-val-error {
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--danger-color);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .pmd-meta-grid {
+    grid-template-columns: 1fr;
   }
 }
 

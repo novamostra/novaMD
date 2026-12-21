@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
   <title>novaMD — Split-Screen Editor &amp; PDF Exporter</title>
 
   <!-- SEO & Social Metadata -->
@@ -86,6 +86,10 @@
             <button type="button" id="btn-export-docx" class="btn" data-tooltip="Export to Word (.docx)" aria-label="Export to Word DOCX">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5h-2.5A1.75 1.75 0 0 1 9.25 3.75V1.5H2.75Zm8 0v2.25c0 .138.112.25.25.25h2.25L10.75 1.5ZM1.25 1.75A1.75 1.75 0 0 1 3 0h8a1.75 1.75 0 0 1 1.237.513l3.25 3.25A1.75 1.75 0 0 1 16 5v9.25A1.75 1.75 0 0 1 14.25 16H3A1.75 1.75 0 0 1 1.25 14.25V1.75Z"/><path d="M4.2 7.4h1.3l1.05 3.55L7.65 7.4h1.1l1.1 3.55 1.05-3.55h1.3l-1.7 5.2H9.3L8.2 9.1l-1.1 3.5H5.9L4.2 7.4Z"/></svg>
               <span>Export DOCX</span>
+            </button>
+            <button type="button" id="btn-export-pmd" class="btn" data-tooltip="Export to Portable Markdown (.pmd)" aria-label="Export to Portable Markdown PMD">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 1.5a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5h-2.5A1.75 1.75 0 0 1 9.25 3.75V1.5H2.75Zm8 0v2.25c0 .138.112.25.25.25h2.25L10.75 1.5ZM1.25 1.75A1.75 1.75 0 0 1 3 0h8a1.75 1.75 0 0 1 1.237.513l3.25 3.25A1.75 1.75 0 0 1 16 5v9.25A1.75 1.75 0 0 1 14.25 16H3A1.75 1.75 0 0 1 1.25 14.25V1.75Z"/><path d="M5.75 7.3h2.6a1.75 1.75 0 0 1 0 3.5H7v2.05H5.75V7.3Zm1.25 2.4h1.3a.65.65 0 1 0 0-1.3H7v1.3Z"/></svg>
+              <span>Export PMD</span>
             </button>
             <button type="button" id="btn-print-pdf" class="btn" data-tooltip="Print or Browser-native PDF (Ctrl+P)">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 0 1 4.5 2h7A1.5 1.5 0 0 1 13 3.5V5h1.25A1.75 1.75 0 0 1 16 6.75v5.5A1.75 1.75 0 0 1 14.25 14H13v-2.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V14H1.75A1.75 1.75 0 0 1 0 12.25v-5.5A1.75 1.75 0 0 1 1.75 5H3V3.5ZM4.5 3.5a.25.25 0 0 0-.25.25V5h7.5V3.75a.25.25 0 0 0-.25-.25h-7ZM4 11.5v3c0 .276.224.5.5.5h7a.5.5 0 0 0 .5-.5v-3H4Z"/></svg>
@@ -259,7 +263,7 @@
       </div>
       <div class="status-right">
         <span id="status-message" class="status-item">Ready</span>
-        <span class="status-badge">Markdown (GFM)</span>
+        <button type="button" id="status-format" class="status-badge status-badge-btn" title="Click to inspect or edit Portable Markdown (PMD) metadata, assets, and validation">Markdown (GFM)</button>
         <span class="status-badge">UTF-8</span>
         <span id="app-version" class="status-item status-version" title="Application version"></span>
       </div>
@@ -339,7 +343,7 @@
           <div class="save-as-input-row">
             <input type="text" id="save-as-input" class="form-control save-as-input" placeholder="Document.md" spellcheck="false" autocomplete="off">
           </div>
-          <p class="confirm-detail save-as-detail">File will be saved with a <code>.md</code> extension.</p>
+          <p class="confirm-detail save-as-detail">File will be saved with a <code>.md</code> or <code>.pmd</code> extension.</p>
         </div>
         <button type="button" id="save-as-close-x" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
       </div>
@@ -373,13 +377,71 @@
     </div>
   </dialog>
 
+  <!-- Portable Markdown (PMD) Inspector & Metadata Dialog -->
+  <dialog id="pmd-dialog" aria-labelledby="dialog-title-pmd">
+    <div class="dialog-header">
+      <h3 id="dialog-title-pmd" class="dialog-title">Portable Markdown (PMD 0.1)</h3>
+      <button type="button" class="btn btn-icon close-dialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="dialog-body pmd-dialog-body">
+      <section class="pmd-section-block">
+        <h4 class="pmd-section-heading">Document Metadata</h4>
+        <div class="pmd-meta-grid">
+          <div class="form-group">
+            <label for="pmd-meta-title">Title</label>
+            <input type="text" id="pmd-meta-title" class="form-control" placeholder="Document title">
+          </div>
+          <div class="form-group">
+            <label for="pmd-meta-authors">Authors (comma-separated)</label>
+            <input type="text" id="pmd-meta-authors" class="form-control" placeholder="Jane Doe, Sam Lee">
+          </div>
+          <div class="form-group">
+            <label for="pmd-meta-date">Date (YYYY-MM-DD)</label>
+            <input type="text" id="pmd-meta-date" class="form-control" placeholder="2026-12-14">
+          </div>
+          <div class="form-group">
+            <label for="pmd-meta-lang">Language Tag</label>
+            <input type="text" id="pmd-meta-lang" class="form-control" placeholder="en">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pmd-meta-subject">Subject</label>
+          <input type="text" id="pmd-meta-subject" class="form-control" placeholder="One-sentence summary">
+        </div>
+        <div class="form-group">
+          <label for="pmd-meta-keywords">Keywords (comma-separated)</label>
+          <input type="text" id="pmd-meta-keywords" class="form-control" placeholder="report, specification">
+        </div>
+      </section>
+
+      <section class="pmd-section-block">
+        <div class="pmd-section-header-row">
+          <h4 class="pmd-section-heading">Embedded Assets</h4>
+          <button type="button" id="btn-pmd-add-asset" class="btn">Embed Image Asset</button>
+        </div>
+        <input type="file" id="pmd-asset-input" class="hidden" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" aria-hidden="true">
+        <div id="pmd-assets-list" class="pmd-assets-list"></div>
+      </section>
+
+      <section class="pmd-section-block">
+        <h4 class="pmd-section-heading">PMD 0.1 Validation</h4>
+        <div id="pmd-validation-list" class="pmd-validation-list"></div>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn close-dialog">Close</button>
+      <button type="button" id="btn-pmd-apply-meta" class="btn">Save Metadata</button>
+      <button type="button" id="btn-pmd-dialog-export" class="btn btn-primary">Export .pmd</button>
+    </div>
+  </dialog>
+
   <!-- Drag and Drop Overlay Indicator -->
   <div id="drag-overlay" class="drag-overlay">
     <div class="drag-overlay-card">
       <svg width="48" height="48" viewBox="0 0 16 16" fill="currentColor">
         <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2h7.689c.464 0 .91.184 1.238.513l2.81 2.81c.329.328.513.774.513 1.238v5.689A1.75 1.75 0 0 1 13.25 14ZM8 5.75a.75.75 0 0 0-1.5 0v3.44l-.72-.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l2-2a.75.75 0 1 0-1.06-1.06l-.72.72Z"/>
       </svg>
-      <span>Drop Markdown file here to open</span>
+      <span>Drop Markdown or PMD file here to open</span>
     </div>
   </div>
 
@@ -387,7 +449,7 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Hidden Fallback File Input -->
-  <input type="file" id="file-input" class="hidden" accept=".md,.markdown,text/markdown,text/plain" aria-hidden="true">
+  <input type="file" id="file-input" class="hidden" accept=".md,.markdown,.pmd,text/markdown,text/plain" aria-hidden="true">
 
   <!-- Local Offline Vendor Libraries -->
   <script src="vendor/purify.min.js"></script>
@@ -397,6 +459,7 @@
 
   <!-- Local Modules -->
   <script src="js/sample.js"></script>
+  <script src="js/pmd.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/file-manager.js"></script>

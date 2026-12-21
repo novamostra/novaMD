@@ -13,6 +13,15 @@
 
   const STORAGE_KEY_CONTENT = 'md_editor_content';
   const STORAGE_KEY_FILENAME = 'md_editor_filename';
+  const STORAGE_KEY_PMD_STATE = 'md_editor_pmd_state';
+
+  function isPmdFileName(name) {
+    return /\.pmd$/i.test(String(name || '').trim());
+  }
+
+  function hasSupportedExtension(name) {
+    return /\.(md|markdown|pmd)$/i.test(String(name || '').trim());
+  }
 
   class FileManager {
     /**
@@ -36,6 +45,7 @@
         const res = window.prompt('Save As - Enter file name:', defaultName);
         return res ? res.trim() : null;
       });
+      this.serializeForSave = options.serializeForSave || ((content) => content);
 
       this.currentHandle = null;
       this.currentFileName = 'Untitled.md';
@@ -51,7 +61,7 @@
         this.titleInput.addEventListener('change', () => {
           let name = this.titleInput.value.trim();
           if (!name) name = 'Untitled.md';
-          if (!name.endsWith('.md') && !name.endsWith('.markdown')) {
+          if (!hasSupportedExtension(name)) {
             name += '.md';
           }
           this.titleInput.value = name;
@@ -174,6 +184,90 @@
       }, 500);
     }
 
+    savePmdState(pmdState) {
+      if (!pmdState || !pmdState.isPmd) {
+        localStorage.removeItem(STORAGE_KEY_PMD_STATE);
+        return;
+      }
+      const serializeState = (includeFonts) => JSON.stringify({
+        isPmd: true,
+        version: pmdState.version || '0.1',
+        metaEntries: pmdState.metaEntries || [],
+        meta: pmdState.meta || {},
+        style: pmdState.style || '',
+        assets: (pmdState.assetList || Array.from((pmdState.assets && pmdState.assets.values()) || []))
+          .filter(a => includeFonts || !String(a.mediaType || '').startsWith('font/')),
+        form: Array.from((pmdState.form && pmdState.form.entries()) || []),
+        commentsText: pmdState.commentsText || '',
+        signatureHeader: pmdState.signatureHeader || '',
+        signature: pmdState.signature || ''
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_PMD_STATE, serializeState(true));
+      } catch (err) {
+        try {
+          localStorage.setItem(STORAGE_KEY_PMD_STATE, serializeState(false));
+        } catch (err2) {
+          console.warn('PMD state autosave failed:', err2);
+        }
+      }
+    }
+
+    loadPmdState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PMD_STATE);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !data.isPmd) return null;
+        const assets = new Map();
+        const allowedRestoredMimes = new Set([
+          'image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/svg+xml',
+          'font/ttf', 'font/otf', 'font/woff', 'font/woff2', 'application/font-woff'
+        ]);
+        const rawAssets = Array.isArray(data.assets) ? data.assets : [];
+        const assetList = [];
+        rawAssets.forEach(a => {
+          if (
+            a &&
+            typeof a.id === 'string' &&
+            /^[a-z0-9][a-z0-9._-]*$/.test(a.id) &&
+            allowedRestoredMimes.has(String(a.mediaType || '').toLowerCase()) &&
+            (a.encoding === 'utf8' || a.encoding === 'base64')
+          ) {
+            assets.set(a.id, a);
+            assetList.push(a);
+          }
+        });
+        const form = new Map(Array.isArray(data.form) ? data.form : []);
+        return {
+          isPmd: true,
+          version: data.version || '0.1',
+          metaEntries: Array.isArray(data.metaEntries) ? data.metaEntries : [],
+          meta: data.meta || { title: '', authors: [], date: '', lang: '', subject: '', keywords: [], extra: [] },
+          body: '',
+          style: data.style || '',
+          assets,
+          assetList,
+          layout: '',
+          layoutValid: false,
+          formEntries: Array.from(form.entries()).map(([name, value]) => ({ name, value })),
+          form,
+          commentsText: data.commentsText || '',
+          comments: [],
+          signatureHeader: data.signatureHeader || '',
+          signature: data.signature || ''
+        };
+      } catch (err) {
+        console.warn('Failed to load cached PMD state:', err);
+        return null;
+      }
+    }
+
+    clearPmdState() {
+      localStorage.removeItem(STORAGE_KEY_PMD_STATE);
+    }
+
     /**
      * Load initial content from localStorage or sample fallback
      */
@@ -220,6 +314,7 @@
       this.setDirty(false);
       localStorage.removeItem(STORAGE_KEY_CONTENT);
       localStorage.removeItem(STORAGE_KEY_FILENAME);
+      this.clearPmdState();
 
       if (this.onContentLoaded) {
         this.onContentLoaded('', 'Untitled.md');
@@ -254,10 +349,16 @@
             excludeAcceptAllOption: false,
             types: [
               {
-                description: 'Markdown Files (*.md, *.markdown, *.txt)',
+                description: 'Markdown & Portable Markdown (*.md, *.markdown, *.pmd)',
                 accept: {
                   'text/markdown': ['.md', '.markdown'],
-                  'text/plain': ['.md', '.txt', '.text']
+                  'text/plain': ['.md', '.pmd', '.txt', '.text']
+                }
+              },
+              {
+                description: 'Portable Markdown (*.pmd)',
+                accept: {
+                  'text/plain': ['.pmd']
                 }
               }
             ],
@@ -323,8 +424,9 @@
     async saveFile(content) {
       if (this.currentHandle) {
         try {
+          const payload = this.serializeForSave(content, this.currentFileName);
           const writable = await this.currentHandle.createWritable();
-          await writable.write(content);
+          await writable.write(payload);
           await writable.close();
 
           this.setDirty(false);
@@ -340,7 +442,8 @@
 
       // If document already has a named file (not Untitled.md) and browser lacks File System Access API (e.g. Firefox)
       if (this.currentFileName && this.currentFileName !== 'Untitled.md' && typeof window.showSaveFilePicker !== 'function') {
-        this.downloadBlob(content, this.currentFileName);
+        const payload = this.serializeForSave(content, this.currentFileName);
+        this.downloadBlob(payload, this.currentFileName);
         this.setDirty(false);
         if (this.onStatus) {
           this.onStatus(`Saved "${this.currentFileName}"`, 'success');
@@ -357,9 +460,23 @@
      */
     async saveFileAs(content) {
       let suggestedName = this.currentFileName || 'Untitled.md';
-      if (!suggestedName.endsWith('.md') && !suggestedName.endsWith('.markdown')) {
+      if (!hasSupportedExtension(suggestedName)) {
         suggestedName += '.md';
       }
+
+      const mdFilter = {
+        description: 'Markdown Document (*.md, *.markdown)',
+        accept: {
+          'text/markdown': ['.md', '.markdown'],
+          'text/plain': ['.md', '.txt']
+        }
+      };
+      const pmdFilter = {
+        description: 'Portable Markdown (*.pmd)',
+        accept: {
+          'text/plain': ['.pmd']
+        }
+      };
 
       // Try File System Access API if supported in a secure context
       const hasFileSystemAccess = typeof window.showSaveFilePicker === 'function' && window.isSecureContext;
@@ -369,19 +486,12 @@
           const handle = await window.showSaveFilePicker({
             suggestedName: suggestedName,
             excludeAcceptAllOption: false,
-            types: [
-              {
-                description: 'Markdown Document (*.md, *.markdown)',
-                accept: {
-                  'text/markdown': ['.md', '.markdown'],
-                  'text/plain': ['.md', '.txt']
-                }
-              }
-            ]
+            types: isPmdFileName(suggestedName) ? [pmdFilter, mdFilter] : [mdFilter, pmdFilter]
           });
 
+          const payload = this.serializeForSave(content, handle.name);
           const writable = await handle.createWritable();
-          await writable.write(content);
+          await writable.write(payload);
           await writable.close();
 
           this.currentHandle = handle;
@@ -411,11 +521,12 @@
         }
       }
 
-      if (!chosenName.endsWith('.md') && !chosenName.endsWith('.markdown')) {
-        chosenName += '.md';
+      if (!hasSupportedExtension(chosenName)) {
+        chosenName += isPmdFileName(suggestedName) ? '.pmd' : '.md';
       }
 
-      this.downloadBlob(content, chosenName);
+      const payload = this.serializeForSave(content, chosenName);
+      this.downloadBlob(payload, chosenName);
       this.setFileName(chosenName);
       this.setDirty(false);
       if (this.onStatus) {
@@ -428,7 +539,8 @@
      * Download text as a file using Blob & object URL
      */
     downloadBlob(content, fileName) {
-      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const mime = isPmdFileName(fileName) ? 'text/plain;charset=utf-8' : 'text/markdown;charset=utf-8';
+      const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
